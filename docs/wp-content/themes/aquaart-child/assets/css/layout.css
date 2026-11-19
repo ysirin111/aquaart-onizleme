@@ -1,0 +1,1796 @@
+/* =====================================================================
+   Aqua Art — yerleşim (layout.css)
+   Bu görevde yalnız içerik kabı var; header, footer, ızgara, mini sepet ve
+   çekmece Görev 6–8'de bu dosyaya eklenir. Kırılım noktaları: base.css başı.
+   ===================================================================== */
+
+/* İçerik kabı: en fazla 1440 px, yanlarda --sb-kenar (24 → 40 → 100);
+   1440'ta içerik 1240 px (spec §4.1). 100vw kullanılmaz — kaydırma çubuğunu
+   saymadığı için yatay taşma yaratır. */
+.sb-kap {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sb-icerik) + 2 * var(--sb-kenar));
+  margin-inline: auto;
+  padding-inline: var(--sb-kenar);
+}
+
+/* =====================================================================
+   HEADER · DUYURU · MOBİL ÇEKMECE  (Görev 6, spec §4.2; header 2026-10-29 taslağı)
+   Ölçüler: rep-tokens.md §4 ve rep-pages.md §2–3 (90 px bar, 80 px kenar,
+   16 px büyük harfli menü, 30 px aralık). Kırılım: 992 (base.css listesi).
+   Kenar --sb-header-kenar (24 → 40 → 80), açılır gölge --sb-golge-acilir (base.css).
+   ===================================================================== */
+
+/* ---- Duyuru şeridi (metin boşsa header.php hiç basmaz) ---- */
+.sb-duyuru {
+  background: var(--wp--preset--color--metin);
+  color: var(--wp--preset--color--zemin);
+}
+
+.sb-duyuru__metin {
+  margin: 0;
+  padding-block: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ---- Header (owner 2026-10-29; onaylı taslak tools/.run/header-taslak.html: masaüstünde A, mobilde C) ----
+   Masaüstünde (≥ 992) yukarıdan aşağı: beyaz ana satır (.sb-header__ana, 88: tam ortada logo + "HAVUZ MALZEMELERİ", sağda ikon üstte yazı altta;
+   header'da ürün arama yok, owner 2026-10-30) ve beyaz kategori satırı (.sb-serit, 56: turuncu "Tüm
+   Ürünler" + ikonlu kategoriler, tek grup olarak ortada). Üstteki lacivert bağlantı satırı owner kararıyla kalktı
+   (2026-10-30): Kurumsal/Blog/SSS/İletişim footer'da, çekmecede sb_ust_menu. Ana satır + kategori
+   satırı yapışır (.sb-header sticky, JS'siz). Mega menü yok.
+   Masaüstü arama kategori satırının sonunda (.sb-serit__arama, owner 2026-10-31).
+   992 altında yapışan tek satır (menü, tam ortada logo, üye, sepet); altında yapışmayan .sb-header-mobil (gri arama
+   alanı + turkuaz şeritte kaydırılan ikon kutuları). Üst bağlantılar ve kategori listesi çekmecede.
+   Renk: turuncu ve turkuaz üstünde metin rengi (5,74 ve 6,21:1); beyaz yalnız lacivert üstünde (kontrast.mjs). */
+:root {
+  /* Yapışan header'ın yüksekliği: mobil üst satır 60; masaüstü ana satır 88 + kategori satırı 56. */
+  --sb-header-yuk: 60px;
+}
+
+/* ---- 1. satır: ana satır ---- */
+.sb-header {
+  position: sticky;
+  top: var(--admin-bar, 0px);
+  z-index: 100;
+  background: var(--wp--preset--color--zemin);
+}
+
+/* Mobil: logo tam ortada (owner 2026-10-01, 2026-10-29). Yan sütunlar eşit (1fr): solda menü, sağda üye ve sepet;
+   masaüstünde 992 px'te auto / 1fr / auto'ya döner. */
+.sb-header__ic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  min-height: 60px;
+  max-inline-size: calc(var(--sb-icerik) + 2 * var(--sb-kenar));
+  margin-inline: auto;
+  padding-inline: 8px;
+}
+
+.sb-header__logo {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Logo + altında "HAVUZ MALZEMELERİ" (yalnız masaüstünde). Yazı logo taslaktaki gibi 20 → 26 px, geniş aralıklı. */
+.sb-header__marka {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.sb-header__marka .sb-header__logo {
+  font-size: 20px;
+  letter-spacing: 0.18em;
+}
+
+/* Koyu aksan beyazda 5,9:1 (taslaktaki açık turkuaz bu boyda AA'yı tutmuyordu). */
+.sb-header__slogan {
+  display: none;
+  color: var(--wp--preset--color--aksan-koyu);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Panelden seçilen logo (header.php; Özelleştirici → Görseller → Logo). Oranı korunur.
+   Genişlik ve yükseklik auto, sınırlar max-*: dar ekranda oran korunarak küçülür
+   (sabit yükseklik + max-width logoyu eziyordu, 360 px'de ölçüldü). */
+.sb-header__logo-gorsel {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 29px;
+}
+
+/* Ödeme odak modu header'ı (spec §2: değişmez): üç kat öncesinin şeffaf kabuğu + yuvarlak beyaz kartı. */
+html:has(.sb-header--odak) {
+  --sb-header-yuk: 88px;
+}
+
+.sb-header--odak {
+  padding: 12px var(--sb-header-kenar);
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.sb-header--odak .sb-header__ic {
+  min-height: 64px;
+  max-inline-size: none;
+  padding-inline: 12px;
+  border-radius: 16px;
+  background: var(--wp--preset--color--zemin);
+  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.1);
+  pointer-events: auto;
+}
+
+.sb-header__ikonlar {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+
+/* Bağımsız etkileşimli öğe: en az 44×44 (spec §4.1). */
+.sb-header__ikon,
+.sb-kapat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wp--preset--color--metin);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sb-header__ikon:hover,
+.sb-kapat:hover {
+  color: var(--wp--preset--color--aksan-koyu);
+}
+
+/* Sayaç ikonun köşesine oturur (ikon + yazı masaüstünde alt alta). */
+.sb-header__simge {
+  position: relative;
+  display: inline-flex;
+}
+
+/* İkonun altındaki yazı masaüstünde görünür; mobilde yalnız ekran okuyucuya (erişilebilir ad). */
+.sb-header__etiket {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Mobilde beğenilenler çekmecede (owner 2026-10-01: logo ortada); üye ve sepet başlıkta (taslak C). */
+.sb-header__ikon--begeni {
+  display: none;
+}
+
+.sb-header__menu-dugme {
+  justify-self: start;
+}
+
+.sb-ikon {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+/* Sayaç rozetleri: turuncu dolgu + metin rengi (5,74:1; taslak A/C). */
+.sb-sepet-adet,
+.sb-header__sayac {
+  position: absolute;
+  top: -8px;
+  right: -11px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: 999px;
+  background: var(--wp--preset--color--turuncu);
+  color: var(--wp--preset--color--metin);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.sb-sepet-adet[hidden],
+.sb-header__sayac[hidden] {
+  display: none;
+}
+
+/* ---- 2. satır: kategori satırı (yalnız ≥ 992) ---- */
+.sb-serit {
+  display: none;
+  box-sizing: border-box;
+  border-block: 1px solid var(--wp--preset--color--kenarlik);
+  background: var(--wp--preset--color--zemin);
+}
+
+.sb-serit__ic {
+  display: flex;
+  align-items: stretch;
+  justify-content: center; /* "Tüm Ürünler" + kategoriler tek grup, yatayda ortada */
+  gap: 18px;
+  height: 54px;
+}
+
+/* "Tüm Ürünler": mağazaya giden düz bağlantı, turuncu dolgu + metin rengi. */
+.sb-serit__tum {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--sb-dokunma);
+  padding-inline: 18px;
+  border-radius: 10px;
+  background: var(--wp--preset--color--turuncu);
+  color: var(--wp--preset--color--metin);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sb-serit__tum:hover {
+  color: var(--wp--preset--color--metin);
+  filter: brightness(1.06);
+}
+
+.sb-serit__tum .sb-ikon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Kategoriler "Tüm Ürünler"in yanında, ikon + ad tek satır; liste içeriği kadar geniş (grup .sb-serit__ic'te ortalanır). Sığmazsa nav.js önce ikonları gizler (data-sb-sikis="ikonsuz"), yine
+   sığmazsa ad iki satıra kırılır ("iki-satir"; kelime bölünmez, iki satırı aşan ad üç noktayla kısalır, tam ad
+   bağlantının erişilebilir adında). JS yoksa taşan kısım kırpılır, sayfa yana kaymaz. */
+.sb-serit__liste {
+  flex: 0 1 auto;
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  list-style: none;
+}
+
+.sb-serit__liste > li {
+  flex: 0 1 auto;
+  display: flex;
+  min-width: min-content; /* en uzun kelimeden dar olmaz: "Şelaleler" ortadan bölünmüyordu */
+}
+
+/* Alt çizgi için üstte de 3 px şeffaf kenar: yazı satırın tam ortasında kalır. */
+.sb-serit__kat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px;
+  border-block: 3px solid transparent;
+  color: var(--wp--preset--color--metin);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+}
+
+.sb-serit__kat > span {
+  white-space: nowrap;
+}
+
+.sb-serit__kat .sb-ikon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--wp--preset--color--aksan-koyu);
+  stroke-width: 1.8;
+}
+
+html .sb-serit__kat:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Üzerine gelme ve o anki kategori: turkuaz alt çizgi. */
+.sb-serit__kat:hover,
+.sb-serit__kat[aria-current="page"] {
+  border-bottom-color: var(--wp--preset--color--turkuaz-serit);
+  color: var(--wp--preset--color--metin);
+}
+
+/* Arama (owner 2026-10-31, "Ayak Dezenfektanı yanına"): son kategorinin sağında, kategori bağlantısı görünümünde
+   büyüteç + "Ara"; sığdırma (nav.js) yalnız kategori listesini daraltır, "Ara" sabit kalır. Açılınca form satırın
+   altında, düğmenin sağ kenarına yaslı kutuda; odak, Esc ve dışarı tık nav.js'te. */
+.sb-serit__arama {
+  position: relative;
+  flex: none;
+  display: flex;
+}
+
+.sb-serit__arama-dugme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px;
+  border-block: 3px solid transparent;
+  color: var(--wp--preset--color--metin);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sb-serit__arama-dugme::-webkit-details-marker {
+  display: none;
+}
+
+.sb-serit__arama-dugme .sb-ikon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--wp--preset--color--aksan-koyu);
+  stroke-width: 1.8;
+}
+
+.sb-serit__arama-dugme:hover,
+.sb-serit__arama[open] .sb-serit__arama-dugme {
+  border-bottom-color: var(--wp--preset--color--turkuaz-serit);
+}
+
+html .sb-serit__arama-dugme:focus-visible {
+  outline-offset: -3px;
+}
+
+.sb-serit__arama-form {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 380px;
+  padding: 12px;
+  border: 1px solid var(--wp--preset--color--kenarlik);
+  border-radius: 12px;
+  background: var(--wp--preset--color--zemin);
+  box-shadow: 0 10px 28px rgb(15 35 45 / 0.12);
+}
+
+.sb-serit__arama-form input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--sb-girdi-yuk, 48px);
+  padding: 0 12px;
+  border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+  border-radius: var(--sb-girdi-kose, 12px);
+  font-size: 15px;
+}
+
+.sb-serit__liste[data-sb-sikis] .sb-serit__kat {
+  padding-inline: 10px;
+}
+
+.sb-serit__liste[data-sb-sikis] .sb-serit__kat .sb-ikon {
+  display: none;
+}
+
+.sb-serit__liste[data-sb-sikis="iki-satir"] .sb-serit__kat {
+  padding-inline: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.sb-serit__liste[data-sb-sikis="iki-satir"] .sb-serit__kat > span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: normal;
+  white-space: normal;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---- Mobil arama ve ikon kutuları (992 altı, taslak C; header'ın altında, yapışmaz; arama owner 2026-10-31 geri istedi) ---- */
+.sb-header-mobil__arama {
+  padding: 0 14px 12px;
+}
+
+.sb-header-mobil .woocommerce-product-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 4px 0 18px;
+  border-radius: 14px;
+  background: var(--wp--preset--color--yuzey);
+}
+
+.sb-header-mobil .search-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+}
+
+/* Turkuaz kare düğme, ikon metin renginde (6,21:1). Blocksy düğme renkleri değişkenlerden okunur (base.css). */
+.sb-header-mobil .woocommerce-product-search button {
+  --theme-button-background-initial-color: var(--wp--preset--color--turkuaz-serit);
+  --theme-button-background-hover-color: var(--wp--preset--color--turkuaz-serit);
+  --theme-button-text-initial-color: var(--wp--preset--color--metin);
+  --theme-button-text-hover-color: var(--wp--preset--color--metin);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--wp--preset--color--turkuaz-serit);
+  color: var(--wp--preset--color--metin);
+  cursor: pointer;
+}
+
+.sb-header-mobil .woocommerce-product-search button svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+.sb-header-mobil .ct-ajax-loader {
+  display: none;
+}
+
+/* Turkuaz şerit, kutular yatay kaydırılır; kaydırma çubuğu gizli. Kutu ad uzunluğuna göre genişler (en uzun kelime
+   bölünmez), en az 66 px; daire 44 px dokunma alanının içinde. */
+.sb-kutular {
+  background: var(--wp--preset--color--turkuaz-serit);
+}
+
+.sb-kutular__liste {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  padding: 12px 14px 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 14px; /* Tab'la gelinen kutu kenara yapışmasın, odak halkası kırpılmasın */
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.sb-kutular__liste::-webkit-scrollbar {
+  display: none;
+}
+
+.sb-kutular__liste > li {
+  flex: none;
+  display: flex;
+}
+
+.sb-kutular__kutu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  inline-size: min-content;
+  min-inline-size: 66px;
+  color: var(--wp--preset--color--metin);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sb-kutular__kutu[aria-current="page"] .sb-kutular__ad {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.sb-kutular__yuva {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--wp--preset--color--zemin);
+  color: var(--wp--preset--color--aksan-koyu);
+}
+
+.sb-kutular__liste > li:first-child .sb-kutular__yuva {
+  background: var(--wp--preset--color--turuncu);
+  color: var(--wp--preset--color--metin);
+}
+
+.sb-kutular__yuva .sb-ikon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.8;
+}
+
+/* Çekmecedeki "Ara" düğmesinin büyüteç ikonu gri dolgulu gelir; düğme metniyle aynı renk (lacivert zeminde beyaz). */
+.sb-cekmece__arama .woocommerce-product-search button svg {
+  fill: currentColor;
+}
+
+/* ---- Mobil çekmece (<992; soldan, sayfayı karartmaz — Mober) ---- */
+.sb-cekmece {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.2s;
+}
+
+.sb-cekmece[data-acik],
+.sb-cekmece:target {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sb-cekmece__panel {
+  position: absolute;
+  top: var(--admin-bar, 0px);
+  bottom: 0;
+  left: 0;
+  width: min(300px, 85vw);
+  overflow-y: auto;
+  padding: 10px 24px 40px;
+  background: var(--wp--preset--color--zemin);
+  box-shadow: var(--sb-golge-acilir);
+  pointer-events: auto;
+  transform: translateX(-100%);
+  transition: transform 0.2s;
+}
+
+.sb-cekmece[data-acik] .sb-cekmece__panel,
+.sb-cekmece:target .sb-cekmece__panel {
+  transform: none;
+}
+
+.sb-cekmece__ust {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sb-cekmece__liste,
+.sb-cekmece__liste .sub-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-cekmece__liste > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--wp--preset--color--kenarlik);
+}
+
+.sb-cekmece__liste a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.sb-cekmece__liste > .current-menu-item > a {
+  color: var(--wp--preset--color--aksan-koyu);
+}
+
+.sb-cekmece__alt-dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wp--preset--color--metin);
+  cursor: pointer;
+}
+
+.sb-cekmece__alt-dugme .sb-ikon {
+  transition: transform 0.2s;
+}
+
+.sb-cekmece__alt-dugme[aria-expanded="true"] .sb-ikon {
+  transform: rotate(180deg);
+}
+
+.sb-cekmece__liste .sub-menu {
+  flex-basis: 100%;
+  margin-bottom: 10px;
+  padding: 5px 15px;
+  background: var(--wp--preset--color--yuzey);
+}
+
+.sb-cekmece__liste .sub-menu a {
+  min-height: 44px;
+  font-size: 14px;
+  text-transform: none;
+}
+
+.sb-cekmece__hesap {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 20px;
+  color: var(--wp--preset--color--metin);
+  font-size: 14px;
+  letter-spacing: 0.11em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.sb-cekmece__hesap + .sb-cekmece__hesap {
+  margin-top: 0;
+}
+
+.sb-cekmece__arama {
+  margin-top: 8px;
+}
+
+/* Çekmecede kategoriler (görselsiz liste, inc/kategori-menu.php) ve künye iletişim bağlantıları. */
+.sb-cekmece__kategoriler {
+  margin-top: 24px;
+}
+
+.sb-cekmece__baslik {
+  margin: 0 0 4px;
+  color: var(--wp--preset--color--metin-ikincil);
+  font-size: 12px;
+  letter-spacing: var(--sb-harf-etiket);
+  text-transform: uppercase;
+}
+
+.sb-cekmece__kategoriler ul,
+.sb-cekmece__iletisim {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-cekmece__kategoriler a {
+  display: flex;
+  align-items: center;
+  min-height: var(--sb-dokunma);
+  border-bottom: 1px solid var(--wp--preset--color--kenarlik);
+  color: var(--wp--preset--color--metin);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sb-cekmece__kategoriler + nav {
+  margin-top: 16px;
+}
+
+.sb-cekmece__iletisim {
+  margin-top: 20px;
+}
+
+.sb-cekmece__iletisim a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--sb-dokunma);
+  color: var(--wp--preset--color--metin);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+/* Çekmecedeki arama: giriş ve düğme tek satırda (düğme girişin altına kaymasın). */
+.sb-cekmece__arama .woocommerce-product-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sb-cekmece__arama .search-field {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--sb-girdi-yuk);
+  padding: 10px 16px;
+  border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+  border-radius: var(--sb-girdi-kose);
+  background: transparent;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+}
+
+.sb-cekmece__arama .woocommerce-product-search button {
+  flex: none;
+  min-height: var(--sb-girdi-yuk);
+  padding-inline: 20px;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Çok dar ekran (320): 44 px hedefler korunur, logo menü ve ikonlardan ≥8 px uzakta ortada kalır. */
+@media (max-width: 359px) {
+  .sb-header__ic {
+    gap: 0;
+    padding-inline: 8px;
+  }
+
+  .sb-header--odak {
+    padding-inline: 8px;
+  }
+
+  .sb-header--odak .sb-header__ic {
+    padding-inline: 4px;
+  }
+
+  .sb-header__logo,
+  .sb-header__marka .sb-header__logo {
+    font-size: 12px;
+    letter-spacing: 0.06em;
+  }
+}
+
+@media (min-width: 992px) {
+  :root {
+    --sb-header-yuk: 144px;
+  }
+
+  .sb-header {
+    box-shadow: 0 6px 18px rgba(15, 42, 51, 0.06);
+  }
+
+  .sb-header__ic {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 48px;
+    min-height: 88px;
+    padding-inline: var(--sb-kenar);
+  }
+
+  .sb-header__menu-dugme,
+  .sb-header-mobil {
+    display: none;
+  }
+
+  html:has(.sb-header--odak) {
+    --sb-header-yuk: 114px;
+  }
+
+  .sb-header--odak .sb-header__ic {
+    min-height: 90px;
+    padding-inline: 32px;
+  }
+
+  .sb-header__logo {
+    justify-self: start;
+    font-size: 20px;
+  }
+
+  /* Logo bloğu satırın tam ortasında: yan sütunlar eşit (1fr), sol hücre boş (menü düğmesi masaüstünde yok),
+     ikonlar sağ hücrede sağa yaslı; ikon grubunun genişliği ortayı kaydırmaz. Ödeme odak header'ı (.sb-odak) etkilenmez. */
+  .sb-header__ana {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .sb-header__ana .sb-header__marka {
+    grid-column: 2;
+  }
+
+  .sb-header__ana .sb-header__ikonlar {
+    grid-column: 3;
+  }
+
+  .sb-header__marka {
+    align-items: center;
+  }
+
+  .sb-header__marka .sb-header__logo {
+    min-height: 0;
+    font-size: 26px;
+  }
+
+  .sb-header__slogan {
+    display: block;
+    margin-top: 2px;
+  }
+
+  .sb-header__logo-gorsel {
+    max-height: 38px;
+  }
+
+  /* İkon üstte, yazı altta (Üye Girişi / Beğenilenler / Sepetim). */
+  .sb-header__ikonlar {
+    gap: 6px;
+  }
+
+  .sb-header__ikon--hesap,
+  .sb-header__ikon--begeni,
+  .sb-header__ikon--sepet {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 72px;
+    padding: 6px 4px;
+    border-radius: 10px;
+  }
+
+  .sb-header__ikon .sb-ikon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .sb-header__etiket {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 13px;
+    line-height: 1.2;
+  }
+
+  .sb-serit {
+    display: block;
+  }
+
+  .sb-cekmece {
+    display: none;
+  }
+}
+
+/* 992–1239: düğme ve kategoriler dar kapta sığsın diye boşluklar küçülür (sığmazsa nav.js ikonları gizler). */
+@media (min-width: 992px) and (max-width: 1239px) {
+  .sb-header__ic {
+    gap: 32px;
+  }
+
+  .sb-serit__ic {
+    gap: 12px;
+  }
+
+  .sb-serit__tum {
+    padding-inline: 14px;
+    font-size: 14px;
+  }
+
+  .sb-serit__kat {
+    padding-inline: 10px;
+  }
+}
+
+/* =====================================================================
+   MİNİ SEPET ÇEKMECESİ  (Görev 6, spec §4.2, §4.4)
+   Kaynak: nostaljikradyo-child/assets/css/layout.css:439-619. Mober: 450 px,
+   sağdan, 0,3 sn (rep-motion.md §9). Köşe 0 (spec §4.1).
+   ===================================================================== */
+.sb-mini {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear 0.3s;
+}
+
+.sb-mini[data-acik] {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Örtü yalnız görseldir. Nostaljikradyo ölçümü (2026-07-31): örtü tık alırken
+   sepete eklemeden sonraki ilk tık hedefine hiç ulaşmıyordu. Dışarı tıkta
+   kapatmayı nav.js yapar. */
+.sb-mini__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.sb-mini[data-acik] .sb-mini__scrim {
+  opacity: 1;
+}
+
+.sb-mini__panel {
+  position: absolute;
+  top: var(--admin-bar, 0px);
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 450px);
+  background: var(--wp--preset--color--zemin);
+  pointer-events: auto;
+  transform: translateX(100%);
+  transition: transform 0.3s cubic-bezier(0.28, 0.59, 0.45, 0.93);
+}
+
+.sb-mini[data-acik] .sb-mini__panel {
+  transform: none;
+}
+
+.sb-mini__ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--wp--preset--color--kenarlik);
+}
+
+.sb-mini__baslik {
+  margin: 0;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.sb-mini__govde {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.sb-mini__govde .woocommerce-mini-cart {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-mini__govde .woocommerce-mini-cart-item {
+  position: relative;
+  display: block; /* Blocksy satırı grid yapıyor; görsel ve sil düğmesi mutlak konumlu olduğu için ad dar ilk sütuna sıkışıyordu */
+  min-height: 101px;
+  padding: 10px 44px 10px 90px;
+  border-bottom: 1px solid var(--wp--preset--color--kenarlik-acik);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.sb-mini__govde .woocommerce-mini-cart-item a:not(.remove) {
+  color: var(--wp--preset--color--metin);
+  text-decoration: none;
+}
+
+/* Blocksy görseli .ct-media-container içine alabiliyor; ikisi de sola sabit, kart oranı 8:9. */
+.sb-mini__govde .woocommerce-mini-cart-item .ct-media-container,
+.sb-mini__govde .woocommerce-mini-cart-item img {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  width: 72px;
+  height: 81px;
+  margin: 0;
+  object-fit: cover;
+}
+
+.sb-mini__govde .woocommerce-mini-cart-item .ct-media-container img {
+  position: static;
+  width: 100%;
+  height: 100%;
+}
+
+.sb-mini__govde .woocommerce-mini-cart-item .remove {
+  position: absolute;
+  top: 10px;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--wp--preset--color--metin-ikincil);
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.sb-mini__govde .woocommerce-mini-cart-item .quantity {
+  display: block;
+  margin-top: 5px;
+  color: var(--wp--preset--color--metin-ikincil);
+  white-space: nowrap;
+}
+
+.sb-mini__govde .woocommerce-mini-cart__total {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-block: 20px;
+  color: var(--wp--preset--color--metin);
+  font-weight: 500;
+}
+
+.sb-mini__govde .woocommerce-mini-cart__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+/* Mini sepet düğmeleri base.css'teki tek düğme sistemini kullanır: "Sepeti görüntüle" ikincil
+   (çerçeve), "Ödemeye geç" birincil (varsayılan lacivert). Yalnız renk değişkenleri verilir;
+   köşe, yükseklik, harf düzeni ve ağırlık :root değişkenlerinden gelir. */
+.sb-mini__govde .woocommerce-mini-cart__buttons .button {
+  border: 1px solid var(--wp--preset--color--metin);
+  text-decoration: none;
+  --theme-button-background-initial-color: transparent;
+  --theme-button-text-initial-color: var(--wp--preset--color--metin);
+  --theme-button-background-hover-color: var(--wp--preset--color--yuzey-2);
+  --theme-button-text-hover-color: var(--wp--preset--color--metin);
+}
+
+.sb-mini__govde .woocommerce-mini-cart__buttons .checkout {
+  --theme-button-background-initial-color: var(--wp--preset--color--metin);
+  --theme-button-text-initial-color: var(--wp--preset--color--zemin);
+  --theme-button-background-hover-color: var(--wp--preset--color--aksan-koyu);
+  --theme-button-text-hover-color: var(--wp--preset--color--zemin);
+}
+
+/* Boş durum: Blocksy'nin mini sepet şablonu WC'nin cart/cart-empty.php'sini basar
+   (blocksy/woocommerce/cart/mini-cart.php:146-154). */
+.sb-mini__govde .cart-empty {
+  display: flex; /* Blocksy iletiyi flex yapıyor: text-align tek başına ortalamaz, simge de ::before ile solda */
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 40px 20px 20px;
+  border: 0;
+  background: none;
+  color: var(--wp--preset--color--metin-ikincil);
+  text-align: center;
+}
+
+/* Zil simgesi akışa alınır, metnin üstünde ortada durur (owner isteği 2026-10-01). */
+.sb-mini__govde .cart-empty::before {
+  position: static;
+  flex: none;
+}
+
+.sb-mini__govde .return-to-shop {
+  margin: 0;
+  text-align: center;
+}
+
+/* =====================================================================
+   FOOTER  (Görev 6, spec §4.3; yeniden tasarım: owner isteği 2026-10-01)
+   Ortalı: marka, ince altın çizgi, künye satırları, yasal bağlantılar, telif. Sıcak yüzey
+   zemini. Metin #6A6A6A (sıcak yüzeyde 5,3:1) — Mober'in #ABABAB'ı (2,3:1) kopyalanmaz (spec §4.5).
+   ===================================================================== */
+.sb-footer {
+  width: 100%;
+  /* Blocksy #main-container esnek sütun; footer küçülüp çökmesin
+     (nostaljikradyo-child/assets/css/layout.css:44-51). */
+  flex-shrink: 0;
+  margin-top: 40px;
+  background: var(--wp--preset--color--yuzey-sicak);
+  border-top: 1px solid var(--wp--preset--color--kenarlik-acik);
+  color: var(--wp--preset--color--metin-ikincil);
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.sb-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--wp--preset--color--metin-ikincil);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.sb-footer a:hover {
+  color: var(--wp--preset--color--aksan-koyu);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sb-footer__ust {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding-block: 72px 36px;
+}
+
+.sb-footer__kunye {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sb-footer__marka {
+  margin: 0;
+  color: var(--wp--preset--color--metin);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Logonun altında kısa, ince altın çizgi. */
+.sb-footer__marka::after {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 1px;
+  margin: 24px auto 22px;
+  background: var(--wp--preset--color--aksan);
+}
+
+/* Künye üç katmanda (owner 2026-10-24): unvan; adres sütunları (Merkez / Üretim / Yurt dışı satış, 768'den
+   itibaren yan yana, ince dikey çizgiyle ayrılır; tek adres varken etiketsiz); e-posta ve telefon satırı. */
+.sb-footer__adres {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 980px;
+  font-style: normal;
+}
+
+.sb-footer__unvan {
+  margin: 0;
+  color: var(--wp--preset--color--metin);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+
+.sb-footer__adresler {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+}
+
+.sb-footer__adres-kutu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Etiket, footer menü başlığıyla (.sb-footer__baslik) aynı ölçüde. */
+.sb-footer__adres-etiket {
+  color: var(--wp--preset--color--metin);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.sb-footer__adres-metin {
+  max-width: 24rem;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+.sb-footer__iletisim {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 32px;
+}
+
+.sb-footer__iletisim-oge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-footer__iletisim-oge svg {
+  flex-shrink: 0;
+  color: var(--wp--preset--color--aksan-koyu);
+}
+
+@media (min-width: 768px) {
+  .sb-footer__adresler {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0;
+  }
+
+  .sb-footer__adres-kutu {
+    padding-inline: 28px;
+  }
+
+  .sb-footer__adres-kutu + .sb-footer__adres-kutu {
+    border-left: 1px solid var(--wp--preset--color--kenarlik-acik);
+  }
+}
+
+.sb-footer__baslik {
+  margin: 0 0 10px;
+  color: var(--wp--preset--color--metin);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.sb-footer__liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Footer menüleri (atanmışsa): ortalı satır. */
+.sb-footer__menu .sb-footer__liste {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 28px;
+}
+
+/* Dört sütun (Tasarım Dalgası 2): Kategoriler, Yardım, Kurumsal, Hesabım. Footer ortalı dilini korur: her sütunun
+   başlığı ve alt alta bağlantıları ortalı. Mobilde 2×2, 992 px'ten itibaren tek satır. Künye sütunların altında. */
+.sb-footer__sutunlar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 16px;
+  width: 100%;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--wp--preset--color--kenarlik-acik);
+}
+
+.sb-footer__sutunlar .sb-footer__liste {
+  display: block;
+}
+
+/* Kısa bağlantılar ("SSS", "Blog", "Sepet") da ≥ 44×44 dokunma hedefi (kalite.mjs). */
+.sb-footer__sutunlar .sb-footer__liste a {
+  justify-content: center;
+  min-width: 44px;
+  line-height: 1.4;
+}
+
+/* Masaüstünde sütun sayısı kadar eşit kolon: owner bir menüyü kaldırınca kalanlar sola yığılmaz (künyedeki adres
+   sütunlarıyla aynı desen). */
+@media (min-width: 992px) {
+  .sb-footer__sutunlar {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+}
+
+.sb-footer__alt {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 6px;
+  padding-block: 20px 28px;
+  border-top: 1px solid var(--wp--preset--color--kenarlik-acik);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Ödeme logoları bandı (footer.php): alt çubuğun en üstünde (column-reverse); 429×32 SVG oranı korunur. */
+.sb-footer__odeme-kap {
+  margin: 0 0 6px;
+}
+
+.sb-footer__odeme {
+  display: block;
+  width: 100%;
+  max-width: 344px;
+  height: auto;
+}
+
+.sb-footer__telif {
+  margin: 0;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.sb-footer__yasal .sb-footer__liste {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  letter-spacing: 0.08em;
+}
+
+/* "SSS" üç harf: 22 px geniş dokunma hedefi (kısa bağlantı ≥ 44×44, kalite.mjs). */
+.sb-footer__yasal a {
+  justify-content: center;
+  min-width: 44px;
+}
+
+@media (min-width: 992px) {
+  .sb-footer__menu .sb-footer__liste {
+    gap: 0 40px;
+  }
+
+  .sb-footer__yasal .sb-footer__liste {
+    gap: 0 32px;
+  }
+}
+
+/* Footer logosu (footer.php, inc/setup.php sb_logo_html): header'la aynı panel ayarı; açık
+   zeminde logo-koyu (owner kararı 19). Oran korunur. */
+.sb-footer__logo-gorsel {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 200px;
+  max-height: 64px;
+}
+
+/* =====================================================================
+   SAYFA BAŞLIK BANDI · KIRINTI YOLU  (Görev 8–10, spec §4.3)
+   Arşiv bandı (inc/magaza.php sb_arsiv_bandi), ürün sayfasının kırıntı bandı
+   (Görev 9) ve sepet / ödeme / Hesabım bandı (inc/hesap.php sb_hesap_bandi).
+   magaza.css'ten taşındı: ödeme ve Hesabım'da magaza.css yüklenmiyor
+   (inc/assets.php sb_stil_haritasi).
+   ===================================================================== */
+.sb-bant {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 165px;
+  margin: 0 0 50px;
+  padding: 50px 0;
+  overflow: hidden;
+  text-align: center;
+  color: var(--wp--preset--color--metin, #333333);
+  background: var(--wp--preset--color--bant, #c9c5c0);
+}
+
+.sb-bant--gorselli {
+  color: #ffffff;
+}
+
+.sb-bant__gorsel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fotoğraf üstünde beyaz başlık okunaklı kalsın; katman tık yutmaz. */
+.sb-bant--gorselli::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+
+.sb-bant__icerik {
+  position: relative;
+  z-index: 1;
+}
+
+.sb-bant__baslik {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: inherit;
+}
+
+@media (min-width: 992px) {
+  .sb-bant {
+    min-height: 304px;
+    margin-bottom: 90px;
+    padding: 100px 0;
+  }
+}
+
+/* İnce başlık şeridi (varsayılan; tasarım denetimi 2.5): açık zemin, koyu başlık; mobilde solda,
+   masaüstünde ortada (owner 2026-10-25); fotoğraf yok. Görselli bant yalnız kategori arşivinde ve öne çıkan görselli sayfada.
+   Masaüstü toplam ≈ 120–160 px, mobil ≈ 96–128 px. Yukarıdaki masaüstü min-height/padding
+   kuralından sonra gelir. */
+.sb-bant.sb-bant--serit {
+  min-height: 0;
+  margin-bottom: 32px;
+  padding: 14px 0;
+  text-align: left;
+  color: var(--wp--preset--color--metin);
+  background: var(--wp--preset--color--yuzey-2);
+}
+
+.sb-bant--serit .sb-kirinti {
+  margin: 0 0 2px;
+}
+
+.sb-bant--serit .sb-bant__baslik {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (min-width: 992px) {
+  .sb-bant.sb-bant--serit {
+    min-height: 0;
+    margin-bottom: 48px;
+    padding: 24px 0;
+    text-align: center;
+  }
+}
+
+/* Kategori arşivinin fotoğraflı bandı: şerit ölçüsünde (Kurumsal / Blog ile aynı yükseklik, sol
+   hizalı mobil, ortalı masaüstü, kırıntı yolu başlığın üstünde); fotoğraf zemini ve perde aynı. */
+.sb-bant.sb-bant--ince {
+  min-height: 0;
+  margin-bottom: 32px;
+  padding: 14px 0;
+  text-align: left;
+}
+
+.sb-bant--ince .sb-kirinti {
+  margin: 0 0 2px;
+}
+
+.sb-bant--ince .sb-bant__baslik {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+@media (min-width: 992px) {
+  .sb-bant.sb-bant--ince {
+    min-height: 0;
+    margin-bottom: 48px;
+    padding: 24px 0;
+    text-align: center;
+  }
+}
+
+/* Sepet ve ödeme: bant yok, yalnız sade başlık (inc/hesap.php sb_hesap_bandi). */
+.sb-sade-baslik {
+  padding-block: 24px 8px;
+}
+
+.sb-sade-baslik .sb-bant__baslik {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--wp--preset--color--metin);
+}
+
+/* Kırıntı yolu (Rank Math; do_action( 'sb_breadcrumb' ), Görev 9). Bağlantılar cümle
+   içi değil, bağımsız öğe: en az 44 px (spec §4.1). Renk bulunduğu banttan gelir;
+   fotoğraflı bantta beyaz, odak halkası da beyaz. */
+.sb-kirinti {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+}
+
+.sb-kirinti p {
+  margin: 0;
+}
+
+.sb-kirinti a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sb-dokunma, 44px);
+  min-inline-size: var(--sb-dokunma, 44px);
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sb-kirinti .separator {
+  padding-inline: 6px;
+}
+
+.sb-bant--gorselli .sb-kirinti {
+  --sb-odak-rengi: #ffffff;
+}
+
+/* =====================================================================
+   WC İLETİLERİ  (Görev 10, spec §4.1 kontrast, §11 #5)
+   Blocksy'nin varsayılanları AA altında: bilgi ve başarı iletisi metni
+   --theme-text-color (#747474) #F0F1F3 üstünde 4,06:1; hata iletisi beyaz metin
+   %70 saydam kırmızı üstünde ≈ 3,8:1 (blocksy/inc/dynamic-styles/global/
+   woocommerce/general.php:144-175, :218-250, :296-325; yerleşim
+   static/sass/…/woocommerce/misc/notice/legacy-notice.scss:9-30). Boş sepet, üye
+   olma hatası ve ödeme hataları bu kutularda. Blocksy değişkenleri satır içi
+   stille bizden SONRA basıyor; :root önekli seçici (0,2,0) Blocksy'nin (0,1,0)
+   seçicisini sıradan bağımsız yener (base.css html:root deseni).
+   Bilgi/başarı: #333 / #F6F6F6 11,7:1. Hata: beyaz / #4E4E4E 8,3:1.
+   "Sipariş alındı" iletisi .woocommerce-message taşımaz, kendi sınıfıyla basılır
+   (woocommerce/templates/checkout/order-received.php:23); Blocksy ona da bilgi
+   iletisinin renklerini veriyor (4,14:1).
+   Mini sepetin boş durumu kendi rengini ve zeminini doğrudan veriyor
+   (.sb-mini__govde .cart-empty), etkilenmez.
+   ===================================================================== */
+:root :is(.woocommerce-info, .woocommerce-message, .woocommerce-thankyou-order-received) {
+  --theme-text-color: var(--wp--preset--color--metin);
+  --background-color: var(--wp--preset--color--yuzey-2);
+}
+
+:root .woocommerce-error {
+  --theme-text-color: var(--wp--preset--color--zemin);
+  --background-color: var(--wp--preset--color--koyu-dolgu);
+  --sb-odak-rengi: var(--wp--preset--color--zemin);
+}
+
+/* =====================================================================
+   ÇEREZ BİLGİLENDİRME BANDI  (Görev 11; spec §6.8, §4.1, §4.4; inc/cerez.php, cerez.js)
+   Her sayfada; bu yüzden sayfa.css'te değil (sayfa.css mağaza, ürün ve sepette yüklenmiyor,
+   inc/assets.php sb_stil_haritasi).
+   Yapışkan (sticky), fixed değil: belgenin sonunda akışa katılır, kaydırırken ekranın altında
+   durur, sayfa sonunda footer'ın ardındaki kendi yerine oturur, footer bağlantılarını örtmez.
+   Açılması görünen içeriği kaydırmaz (CLS). Blocksy'nin body { overflow-x: hidden }'ı görünüm
+   alanına aktarılıyor (html görünür): gövde kaydırma kabı değil, yapışkan konum çalışır.
+   z-index 90: header (100), menü ve filtre çekmeceleri (200), mini sepet (210) bandın üstünde.
+   Koyu dolgu + beyaz metin 8,3:1 (kontrast.mjs 'zemin' / 'koyu-dolgu'). Geçiş yok.
+   ===================================================================== */
+.sb-cerez {
+  display: none;
+  position: sticky;
+  bottom: 0;
+  z-index: 90;
+  background: var(--wp--preset--color--koyu-dolgu);
+  color: var(--wp--preset--color--zemin);
+  --sb-odak-rengi: var(--wp--preset--color--zemin);
+}
+
+/* Görünürlük kararı <head>'deki satır içi betikte (inc/cerez.php sb_cerez_karari): sınıf yoksa
+   (kapatılmış tercih ya da JS kapalı) bant hiç boyanmaz; kapatma hidden ile gizler. */
+html.sb-cerez-acik .sb-cerez:not([hidden]) {
+  display: block;
+}
+
+/* Bant yüksekliği için yedek (WhatsApp düğmesi ve kaydırma payı --sb-cerez-yuk okur): bant ilk boyamada
+   görünür, cerez.js ise defer olduğundan yavaş ağda saniyeler sonra ölçer. Ölçülen yükseklikler (68 / 117 /
+   137 px) üstten yuvarlanır; cerez.js gelince satır içi değer bunu ezer ve gerçek yüksekliği yazar. */
+html.sb-cerez-acik {
+  --sb-cerez-yuk: 72px;
+}
+
+@media (max-width: 479.98px) {
+  html.sb-cerez-acik {
+    --sb-cerez-yuk: 120px;
+  }
+}
+
+@media (max-width: 359.98px) {
+  html.sb-cerez-acik {
+    --sb-cerez-yuk: 140px;
+  }
+}
+
+.sb-cerez__ic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding-block: 10px;
+}
+
+.sb-cerez__metin {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: var(--wp--preset--font-size--kucuk);
+  line-height: var(--sb-satir-arayuz);
+}
+
+/* Cümle içi bağlantı: koyu zeminde beyaz kalır (Blocksy'nin hover rengi aksan-koyu burada 1,6:1). */
+.sb-cerez__metin a,
+.sb-cerez__metin a:hover {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Adet seçici giriş alanıyla aynı: 48 px, 12 köşe (Blocksy alan köşesi --theme-form-field-border-radius),
+   kenarlık kenarlik-girdi (Blocksy kenarlığı düğme rengine bağlıyor: `--quantity-initial-color`, yoksa
+   --theme-button-background-initial-color). Yükseklik --quantity-height'tan ve dar ekranda (0,4,0)
+   özgüllükle geliyor (woocommerce.min.css `.cart_item .product-mobile-actions .quantity[data-type=type-2]`);
+   değişkenin kendisi ezilir. Ürün sayfası, sepet satırı ve mini sepet aynı kuralı alır. */
+.quantity[data-type] {
+  --quantity-height: var(--sb-girdi-yuk) !important;
+}
+
+.quantity[data-type] input[type="number"] {
+  --theme-form-field-border-initial-color: var(--wp--preset--color--kenarlik-girdi);
+}
+
+/* Yatay boşluk yükseklikten ayrıldı: Blocksy giriş dolgusunu yükseklik/1,8 + %9 ile türetiyor,
+   48 px yükseklikte dar (80 px) sepet alanında rakamlara ~10 px kalıyor ve "10" kırpılıyordu.
+   Artı/eksi düğmesi 26 px kare, kenardan 4 px; dolgu sabit 32 px. Sepet / mini sepet / ödeme
+   özeti satırlarında alan 80 px yerine 96 px (kutu ≈ 30 px: "99" sığar). */
+.quantity[data-type="type-2"] input[type="number"] {
+  padding-inline: 32px;
+}
+
+.quantity[data-type="type-2"] .ct-increase,
+.quantity[data-type="type-2"] .ct-decrease {
+  width: 26px;
+  height: 26px;
+  top: calc(50% - 13px);
+}
+
+.quantity[data-type="type-2"] .ct-increase {
+  inset-inline-end: 4px;
+}
+
+.quantity[data-type="type-2"] .ct-decrease {
+  inset-inline-start: 4px;
+}
+
+.cart_item .product-mobile-actions .quantity[data-type="type-2"],
+.mini_cart_item .ct-product-actions .quantity[data-type="type-2"],
+table.shop_table .ct-checkout-cart-item .quantity[data-type="type-2"] {
+  --quantity-width: 96px;
+}
+
+/* Teslim süresi çipi (inc/urun.php sb_urun_teslim_cipi): ürün sayfası ve sepet satırı aynı
+   işaretleme, aynı kural (Plan 2 Görev 4; önceden urun.css ve hesap.css'te iki kopya). layout.css her
+   sayfada yüklenir. */
+.sb-urun__teslim {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  min-block-size: 32px;
+  margin-block: 8px 20px;
+  padding: 4px 12px;
+  border: 1px solid var(--wp--preset--color--kenarlik);
+  color: var(--wp--preset--color--metin);
+  font-size: var(--wp--preset--font-size--kucuk);
+  line-height: var(--sb-satir-arayuz);
+  letter-spacing: 0.05em;
+}
+
+/* Çipin altındaki konum notu: çipe yapışık, ikincil renk (beyazda 5,7:1). */
+.sb-urun__teslim + .sb-urun__teslim-not {
+  margin-block: -14px 20px;
+  color: var(--wp--preset--color--metin-ikincil);
+  font-size: var(--wp--preset--font-size--kucuk);
+  line-height: var(--sb-satir-arayuz);
+}
+
+/* İndirim gösterimi (Plan 2 Görev 8, spec §6.3): Blocksy üstü çizili fiyatı %70 opaklıkla basıyordu
+   (etkin kontrast AA altı); referans fiyat tam opak. İndirim tarihleri fiyatın altında ayrı satırda. */
+.price del {
+	opacity: 1;
+}
+
+.sb-indirim-tarihi {
+	display: block;
+	margin-top: 4px;
+	font-size: 0.875rem;
+}
+
+/* =====================================================================
+   WHATSAPP DÜĞMESİ (inc/whatsapp.php, owner 2026-10-21)
+   Her sayfada sağ altta sabit; çerez bandı açıkken bandın üstünde (cerez.js --sb-cerez-yuk). Zemin WhatsApp'ın
+   koyu yeşili: beyaz simge 4,2:1 (parlak #25D366'da 2:1 kalıyordu; WCAG 1.4.11 en az 3:1). Çekmece (200) ve
+   mini sepet (210) açılınca üstünü örter. Geçiş yok: Blocksy'nin bağlantılara verdiği genel geçiş, bant
+   açılınca düğmeyi aşağıdan kaydırıyor ve zemini background-color geçişiyle canlandırıyordu (Chrome 155
+   GPU hatası, anasayfa.css "0) Kategori slider'ı" notu).
+   ===================================================================== */
+.sb-whatsapp {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + var(--sb-cerez-yuk, 0px) + var(--sb-cubuk-yuk, 0px) + env(safe-area-inset-bottom));
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #128c7e;
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+  transition: none;
+}
+
+/* Klavyeyle odaklanan öğeyi tarayıcı en yakın kenara kaydırır; sağ alttaki sabit düğme onu örtmesin
+   (WCAG 2.4.11): kaydırma payı düğmenin boyu (56) + boşluk (16) + üst pay (16). Üst pay yapışkan
+   başlığın altı (bant kalkınca sepet ve ödemede odaklı bağlantı başlığın altında kaldı). Ürün sayfasında galeri
+   yüksekliği değişince Beğen düğmesi tam düğmenin altına denk gelip kalite.mjs'de yakalandı. */
+html {
+  scroll-padding-top: calc(var(--sb-header-yuk, 114px) + 16px);
+  scroll-padding-bottom: calc(88px + var(--sb-cerez-yuk, 0px) + var(--sb-cubuk-yuk, 0px));
+}
+
+.sb-whatsapp:hover {
+  background: #0e7366;
+  color: #fff;
+}
+
+.sb-whatsapp:focus-visible {
+  outline: 3px solid var(--wp--preset--color--metin);
+  outline-offset: 3px;
+}
+
+/* Yerel ortamda numara girilmemiş: düğme künye ayarına gider, soluk görünür. */
+.sb-whatsapp[data-sb-eksik] {
+  opacity: 0.55;
+}
+
+.sb-whatsapp svg {
+  fill: currentColor;
+}
+
+/* Mobil (tasarım denetimi 2.8): 56 px balon kart kalplerini örtüyordu; 48 px,
+   sayfa sonunda da footer'ın son satırı balonun altında kalmasın diye alt boşluk (balon boyu + kenar + güvenli alan). */
+@media (max-width: 767.98px) {
+  .sb-whatsapp {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sb-footer {
+    padding-block-end: calc(64px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 992px) {
+  .sb-whatsapp {
+    right: 24px;
+    bottom: calc(24px + var(--sb-cerez-yuk, 0px));
+  }
+}
+
+@media print {
+  .sb-whatsapp {
+    display: none;
+  }
+}

@@ -1,0 +1,1323 @@
+/*
+ * Mağaza görünümü (Görev 8): ürün ızgarası ve kartı, arşiv bandı, araç çubuğu,
+ * filtre kenar çubuğu ve mobil çekmecesi, sayfalama, boş durumlar, renk seçicisi
+ * etiketi. Renkler spec §4.1 token'ları (theme.json paleti →
+ * --wp--preset--color--<ad>); virgülden sonraki değer aynı token'ın değeridir.
+ * Kırılımlar (min-width): 768 / 992 / 1280 / 1600. Mobil önce yazılır.
+ */
+
+/* ---------- Ürün ızgarası (arşiv, ana sayfa, ilgili ürünler, beğenilenler) ---------- */
+ul.products {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 40px 20px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+ul.products::before,
+ul.products::after {
+	content: none;
+}
+
+@media (min-width: 992px) {
+	ul.products.columns-3 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	ul.products.columns-4 {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+/* ---------- Ürün kartı ----------
+   Aksiyon barı ve rozetler DOM'da başlık ve fiyattan sonra gelir (okuma ve sekme
+   sırası: ad → fiyat → rozet → aksiyon); ızgaranın aynı "medya" alanına yerleşerek
+   görselin üstüne biner. */
+ul.products li.sb-kart {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas:
+		"medya"
+		"ad"
+		"ozellik"
+		"fiyat";
+	align-content: start;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	float: none;
+}
+
+.sb-kart__medya {
+	grid-area: medya;
+	position: relative;
+	aspect-ratio: 8 / 9;
+	overflow: hidden;
+	border-radius: var(--sb-kart-radius, 16px);
+	background: var(--wp--preset--color--yuzey, #f9f9f9);
+}
+
+.sb-kart__gorsel {
+	position: absolute;
+	inset: 0;
+	display: block;
+}
+
+.sb-kart__gorsel img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: cover;
+}
+
+/* İkinci görsel: loading="lazy" + display:none → tarayıcı fare ya da odak gelene
+   kadar indirmez (Mober'in 12 MB'lık hover PNG'si kopyalanmaz, spec §4.5). */
+.sb-kart__ikinci {
+	display: none;
+}
+
+.sb-kart:hover .sb-kart__ikinci,
+.sb-kart:focus-within .sb-kart__ikinci {
+	display: block;
+	animation: sb-kart-ikinci 0.5s ease both;
+}
+
+@keyframes sb-kart-ikinci {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+.sb-kart__ad {
+	grid-area: ad;
+	margin: 15px 0 0;
+	font-size: 16px;
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* Bağımsız bağlantı: dokunma alanı 44 px (spec §4.1), görünen satır aynı. */
+.sb-kart__ad a {
+	display: block;
+	margin: -11px 0;
+	padding: 11px 0;
+	color: var(--wp--preset--color--metin, #333333);
+	text-decoration: none;
+}
+
+.sb-kart__ad a:hover {
+	color: var(--wp--preset--color--aksan-koyu, #7d6e55);
+}
+
+/* Özellik satırı (Tasarım Dalgası 2): öne çıkanların ilk 3'ü, tek satır; taşarsa görsel üç nokta, metnin
+   tamamı DOM'da (ekran okuyucu okur). metin-ikincil beyazda 5,5:1. */
+.sb-kart__ozellik {
+	grid-area: ozellik;
+	overflow: hidden;
+	margin: 4px 0 0;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 14px;
+	line-height: 1.4;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.sb-kart .price {
+	grid-area: fiyat;
+	display: block;
+	margin: 5px 0 0;
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-kart__rozetler {
+	grid-area: medya;
+	align-self: start;
+	justify-self: start;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 6px;
+	margin: 10px;
+}
+
+.sb-rozet {
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 12px;
+	line-height: 1.4;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--metin, #333333);
+	background: var(--wp--preset--color--zemin, #ffffff);
+}
+
+/* Aksiyon barı: hover'a ek olarak klavye odağında ve dokunmatik ekranda görünür
+   (Mober'in yalnız hover'da görünen aksiyonları kopyalanmaz, spec §4.5). */
+.sb-kart__aksiyonlar {
+	grid-area: medya;
+	align-self: end;
+	z-index: 2;
+	display: flex;
+	gap: 8px;
+	padding: 8px;
+	opacity: 0;
+	transform: translateY(10px);
+	transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.sb-kart:hover .sb-kart__aksiyonlar,
+.sb-kart:focus-within .sb-kart__aksiyonlar {
+	opacity: 1;
+	transform: none;
+}
+
+/* Fareyle açılış gecikmeli: kartın üzerinden durmadan geçen fare (ya da kaydırmada imlecin altından
+   geçen kart) barı yakıp söndürmez (owner 2026-10-21). Kapanış ve klavye odağı gecikmesiz. */
+.sb-kart:hover .sb-kart__aksiyonlar {
+	transition-delay: 0.15s;
+}
+
+.sb-kart:focus-within .sb-kart__aksiyonlar {
+	transition-delay: 0s;
+}
+
+/* "Sepete Ekle" birincil düğmedir: renk, köşe, yükseklik, harf düzeni ve ağırlık base.css'teki tek
+   düğme sisteminden (lacivert + beyaz, hover aksan-koyu); burada yalnız yerleşim. Kalp ikincil
+   düğme dilinde: beyaz zemin (görsel üstünde okunsun), metin çerçeve, 12 köşe. */
+.sb-kart__aksiyonlar > .button,
+.sb-kart__aksiyonlar > button {
+	display: inline-flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	margin: 0;
+	padding: 0 16px;
+	font-size: 14px;
+	line-height: 1.4;
+	text-decoration: none;
+	box-shadow: none;
+}
+
+.sb-kart__aksiyonlar > .sb-begeni {
+	min-height: var(--sb-girdi-yuk, 48px);
+	border: 1px solid var(--wp--preset--color--metin, #333333);
+	border-radius: var(--sb-girdi-kose, 12px);
+	background: var(--wp--preset--color--zemin, #ffffff);
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-kart__aksiyonlar > .sb-begeni:hover,
+.sb-kart__aksiyonlar > .sb-begeni:focus-visible {
+	background: var(--wp--preset--color--yuzey-2, #eef4f5);
+}
+
+/* AJAX eklemeden sonra WC'nin "Sepeti görüntüle" bağlantısı: mini sepet açılıyor (Görev 6). */
+.sb-kart__aksiyonlar .added_to_cart {
+	display: none;
+}
+
+@media (hover: none) {
+	.sb-kart__aksiyonlar {
+		grid-area: auto;
+		/* medya, ad, ozellik, fiyat, aksiyon: özellik satırı (Tasarım Dalgası 2) aksiyonu 5. satıra itti; 4. satır
+		   fiyatın satırı, orada örtük 2. sütun açılıp kart çöküyordu (final review C1). */
+		grid-row: 5;
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Dokunmatikte düğmeler fiyatın altında, görsel üstünde değil (owner 2026-10-01): "Sepete Ekle"
+	   ile kalp iki ayrı düğme; çubuk dolgusu ve iç boşluğu yok. */
+	.sb-kart__aksiyonlar {
+		margin-top: 10px;
+		padding: 0;
+	}
+}
+
+/* Mobil kart düzeni (owner 2026-10-01): yan yana kartlarda fiyat ve düğme aynı hizada (ad satırı esner;
+   satırdaki kartlar zaten eşit boyda), "Sepete Ekle" tek satır (tıklanan metin iki satıra kaymaz,
+   hallmark kapı 49). Masaüstü değişmez. */
+@media (max-width: 767px) {
+	ul.products li.sb-kart {
+		grid-template-rows: auto 1fr auto auto auto;
+		align-content: stretch;
+	}
+
+	.sb-kart__aksiyonlar > .button,
+	.sb-kart__aksiyonlar > button {
+		padding: 0 8px;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sb-kart:hover .sb-kart__ikinci,
+	.sb-kart:focus-within .sb-kart__ikinci {
+		animation: none;
+	}
+
+	/* Süre 0 ama gecikme korunur: hareket azaltılmışken de hızlı geçiş barı yakmaz. */
+	.sb-kart__aksiyonlar {
+		transition-duration: 0s;
+	}
+}
+
+/* ---------- Araç çubuğu: sonuç sayısı, Filtrele, sıralama ---------- */
+.sb-arsiv__icerik:focus {
+	outline: none;
+}
+
+.sb-arac {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 20px;
+	margin: 0 0 30px;
+	padding: 8px 20px;
+	background: var(--wp--preset--color--yuzey-sicak, #fcfbfa);
+}
+
+.sb-arac .woocommerce-result-count {
+	margin: 0;
+	font-size: 14px;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+.sb-arac .woocommerce-ordering {
+	margin: 0;
+}
+
+/* Arama (owner 2026-10-21): sıralamanın hemen solunda büyüteç; açılınca kutu ve "Ara" aynı satırda. Arama ve
+   sıralama tek grup, birlikte sağa yaslanır. Kapalıyken içerik kabı boşluk almasın: aralık yalnız açıkken. */
+.sb-arac__sag {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+}
+
+.sb-arac .sb-arac__arama {
+	display: flex;
+	align-items: center;
+}
+
+.sb-arac .sb-arac__arama[open] {
+	gap: 8px;
+}
+
+.sb-arac__arama-dugme {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+	color: var(--wp--preset--color--metin, #333333);
+	cursor: pointer;
+	list-style: none;
+}
+
+.sb-arac__arama-dugme::-webkit-details-marker {
+	display: none;
+}
+
+.sb-arac__arama[open] .sb-arac__arama-dugme {
+	border-color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-arac__arama-form {
+	display: flex;
+	gap: 8px;
+}
+
+/* Form details'in içerik kabında (::details-content): kap esnemezse dar ekranda "Ara" taşıyordu. */
+.sb-arac__arama::details-content {
+	display: flex;
+	min-width: 0;
+}
+
+/* 200 px: filtre kenar çubuklu masaüstünde açık arama ve sıralama aynı satıra sığar (240'ta sıralama
+   alt satıra iniyordu). */
+.sb-arac__arama-form input[type="search"] {
+	width: 200px;
+	min-height: var(--sb-girdi-yuk, 48px);
+	padding: 0 12px;
+	font-size: 14px;
+	border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+	border-radius: var(--sb-girdi-kose, 12px);
+}
+
+.sb-arac .woocommerce-ordering select {
+	min-height: var(--sb-girdi-yuk, 48px);
+	padding: 0 32px 0 12px;
+	font-size: 14px;
+	color: var(--wp--preset--color--metin, #333333);
+	background-color: transparent;
+	border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+	border-radius: var(--sb-girdi-kose, 12px);
+}
+
+/* Mobilde sonuç sayısı gizli; sıralama sağa itilip solda boşluk bırakıyordu (asimetri): tam genişlik. Arama
+   düğmesi solunda; açılınca kutu tam satır olur, sıralama alt satıra iner. */
+@media (max-width: 767px) {
+	.sb-arac .woocommerce-ordering {
+		flex: 1 1 200px;
+		margin: 0;
+	}
+
+	.sb-arac__sag {
+		flex: 1 1 100%;
+		margin-left: 0;
+	}
+
+	.sb-arac .sb-arac__arama[open] {
+		flex: 1 1 100%;
+	}
+
+	.sb-arac__arama[open]::details-content {
+		flex: 1 1 auto;
+	}
+
+	.sb-arac__arama-form {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	/* Genişlik 0'dan esner: auto'da kutunun kendi varsayılan genişliği en küçük içerik sayılıyor, üst kutular
+	   daralamıyor, "Ara" sağdan taşıyordu. */
+	.sb-arac__arama-form input[type="search"] {
+		flex: 1 1 0;
+		width: 0;
+		min-width: 0;
+	}
+
+	.sb-arac .woocommerce-ordering select {
+		width: 100%;
+	}
+}
+
+@media (min-width: 992px) {
+	.sb-arac .sb-arac__filtre {
+		display: none;
+	}
+}
+
+/* ---------- Boş durumlar (üçü ayrı mesajla; yeşil onay ikonu yok, spec §4.5) ---------- */
+.sb-arsiv__bos {
+	max-width: 560px;
+	margin: 20px auto 60px;
+	text-align: center;
+}
+
+.sb-arsiv__bos-baslik {
+	margin: 0 0 10px;
+	font-size: clamp(20px, 3vw, 24px);
+	font-weight: 400;
+	line-height: 1.2;
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-arsiv__bos-metin {
+	margin: 0 0 20px;
+	color: var(--wp--preset--color--metin-govde, #747474);
+}
+
+.sb-bos__arama {
+	display: flex;
+	gap: 10px;
+	margin: 0 0 20px;
+}
+
+.sb-bos__arama input[type="search"] {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: var(--sb-girdi-yuk, 48px);
+	padding: 0 12px;
+	border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+	border-radius: var(--sb-girdi-kose, 12px);
+}
+
+.sb-bos__arama .sb-btn,
+.sb-arsiv__bos > .sb-btn {
+	min-width: 44px;
+}
+
+/* ---------- Arşiv gövdesi: ızgara + sağda filtre (spec §4.1: ≥992 4 sütun ya da 3 + filtre) ---------- */
+.sb-arsiv__govde {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 60px 40px;
+	padding-bottom: 80px;
+}
+
+@media (min-width: 992px) {
+	.sb-arsiv__govde--filtreli {
+		grid-template-columns: minmax(0, 1fr) 260px;
+	}
+
+	.sb-arsiv__govde ul.products {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	.sb-arsiv__govde--filtreli ul.products {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* ---------- Filtre grupları (kenar çubuğu ve çekmece ortak) ---------- */
+.sb-filtre__grup {
+	margin: 0 0 30px;
+	padding: 0 0 30px;
+	border-bottom: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+}
+
+.sb-filtre__grup:last-child {
+	margin-bottom: 0;
+	border-bottom: 0;
+}
+
+.sb-filtre__baslik {
+	margin: 0 0 10px;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.4;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-filtre .woocommerce-widget-layered-nav-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sb-filtre .wc-layered-nav-term {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.sb-filtre .wc-layered-nav-term a {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	min-height: 44px;
+	color: var(--wp--preset--color--metin, #333333);
+	text-decoration: none;
+}
+
+.sb-filtre .wc-layered-nav-term a:hover,
+.sb-filtre .wc-layered-nav-term a:focus-visible {
+	color: var(--wp--preset--color--aksan-koyu, #7d6e55);
+}
+
+.sb-filtre .wc-layered-nav-term.chosen a {
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--wp--preset--color--aksan, #c3b8a5);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+.sb-filtre .wc-layered-nav-term .count {
+	font-size: 12px;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+.sb-filtre__renk {
+	flex: 0 0 auto;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+/* Fiyat: jQuery UI kaydırıcısı (WC price-slider.js). Tutamaç kutusu 44×44, görünen
+   nokta 16 px (Mober ölçüsü, rep-tokens.md). */
+.sb-filtre .price_slider {
+	position: relative;
+	height: 2px;
+	margin: 26px 11px 30px;
+	background: #d8d8d8;
+}
+
+.sb-filtre .price_slider .ui-slider-range {
+	position: absolute;
+	top: 0;
+	height: 100%;
+	background: var(--wp--preset--color--aksan, #c3b8a5);
+}
+
+.sb-filtre .price_slider .ui-slider-handle {
+	position: absolute;
+	top: 50%;
+	z-index: 2;
+	width: 44px;
+	height: 44px;
+	margin-left: -22px;
+	background: transparent;
+	border: 0;
+	transform: translateY(-50%);
+	cursor: grab;
+	touch-action: none;
+}
+
+.sb-filtre .price_slider .ui-slider-handle::before {
+	content: "";
+	position: absolute;
+	inset: 14px;
+	border-radius: 50%;
+	background: #ffffff;
+	box-shadow: inset 0 0 0 4px var(--wp--preset--color--aksan, #c3b8a5), 0 0 0 1px #d8d8d8;
+}
+
+.sb-filtre .price_slider .ui-slider-handle:focus-visible {
+	outline: 2px solid var(--wp--preset--color--metin, #333333);
+	outline-offset: -8px;
+}
+
+.sb-filtre .price_slider_amount {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.sb-filtre .price_slider_amount input {
+	width: 45%;
+	min-height: var(--sb-girdi-yuk, 48px);
+	padding: 0 10px;
+	border: 1px solid var(--wp--preset--color--kenarlik-girdi);
+	border-radius: var(--sb-girdi-kose, 12px);
+}
+
+/* Fiyat süzgeci "Filtrele": ikincil düğme (çerçeve); köşe, yükseklik ve harf düzeni :root'tan. */
+.sb-filtre .price_slider_amount .button {
+	min-width: 44px;
+	padding: 0 20px;
+	font-size: 14px;
+	--theme-button-background-initial-color: transparent;
+	--theme-button-text-initial-color: var(--wp--preset--color--metin);
+	--theme-button-background-hover-color: var(--wp--preset--color--yuzey-2);
+	--theme-button-text-hover-color: var(--wp--preset--color--metin);
+	border: 1px solid var(--wp--preset--color--metin, #333333);
+}
+
+.sb-filtre .price_label {
+	font-size: 14px;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+.sb-filtre .price_slider_amount .clear {
+	display: none;
+}
+
+/* Masaüstünde kenar çubuğu: çekmece başlığı yalnız ekran okuyucuya, Kapat ve alt
+   düğmeler yok. */
+@media (min-width: 992px) {
+	.sb-filtre__ust-baslik {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.sb-filtre__kapat,
+	.sb-filtre__alt {
+		display: none;
+	}
+}
+
+/* ---------- Mobil filtre çekmecesi (<992) ----------
+   Görev 6'nın katman deseni (layout.css .sb-cekmece): dış katman sabit ve tık almaz,
+   panel soldan kayar; açık durum nav.js'in data-acik'i, JS yokken :target. Sayfa
+   kararmaz (Mober), kaydırma kilitlenmez. */
+.sb-filtre {
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	visibility: hidden;
+	pointer-events: none;
+	transition: visibility 0s linear 0.3s;
+}
+
+.sb-filtre[data-acik],
+.sb-filtre:target {
+	visibility: visible;
+	transition-delay: 0s;
+}
+
+.sb-filtre__panel {
+	position: absolute;
+	top: var(--admin-bar, 0px);
+	bottom: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	width: min(360px, 90vw);
+	background: var(--wp--preset--color--zemin, #ffffff);
+	box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+	pointer-events: auto;
+	transform: translateX(-100%);
+	transition: transform 0.3s ease;
+}
+
+.sb-filtre[data-acik] .sb-filtre__panel,
+.sb-filtre:target .sb-filtre__panel {
+	transform: none;
+}
+
+.sb-filtre__ust {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 6px 12px 6px 24px;
+	border-bottom: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+}
+
+.sb-filtre__ust-baslik {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+}
+
+.sb-filtre__kapat {
+	padding: 0 10px;
+	font-size: 14px;
+}
+
+.sb-filtre__gruplar {
+	flex: 1 1 auto;
+	padding: 24px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.sb-filtre__alt {
+	display: flex;
+	gap: 10px;
+	padding: 16px 24px;
+	border-top: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+}
+
+.sb-filtre__alt .sb-btn {
+	flex: 1 1 0;
+	justify-content: center;
+	text-align: center;
+}
+
+@media (min-width: 992px) {
+	.sb-filtre {
+		position: static;
+		visibility: visible;
+		pointer-events: auto;
+		transition: none;
+	}
+
+	.sb-filtre__panel {
+		position: static;
+		display: block;
+		width: auto;
+		background: none;
+		box-shadow: none;
+		transform: none;
+		transition: none;
+	}
+
+	.sb-filtre__ust {
+		display: block;
+		padding: 0;
+		border: 0;
+	}
+
+	.sb-filtre__gruplar {
+		padding: 0;
+		overflow: visible;
+	}
+
+	.sb-filtre__alt {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sb-filtre,
+	.sb-filtre__panel {
+		transition: none;
+	}
+}
+
+/* ---------- Sayfalama: 44×44 kareler, gerçek bağlantılar (spec §4.2) ----------
+   Etkin sayfa kum dolgu üstünde #333 (Mober'in kum üstü beyazı 1,96:1, kopyalanmaz). */
+.sb-sayfalama {
+	margin-top: 60px;
+}
+
+.sb-sayfalama ul.page-numbers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sb-sayfalama .page-numbers:not(ul) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 8px;
+	font-size: 16px;
+	line-height: 1;
+	color: var(--wp--preset--color--metin-govde, #747474);
+	text-decoration: none;
+	border: 1px solid transparent;
+}
+
+.sb-sayfalama a.page-numbers:hover,
+.sb-sayfalama a.page-numbers:focus-visible,
+.sb-sayfalama .page-numbers.current {
+	color: var(--wp--preset--color--aksan-uzeri, #333333);
+	background: var(--wp--preset--color--aksan, #c3b8a5);
+}
+
+.sb-sayfalama .page-numbers.dots {
+	border: 0;
+}
+
+/* ---------- Renk seçicisi: rengin adı swatch'ın altında (sb_swatch_etiketi) ----------
+   Eklenti öğeyi --wvs-single-product-item-width/height (44 px, tools/kur/60) ile sabit
+   kutu çiziyor ve içini renk kutusuna ayırıyor. Ad kutunun dışına, altına konur; seçim
+   alanı 44×44 kalır, ada tıklamak da seçer (olay öğeye kabarcıklanır). Stil ürün
+   sayfasında magaza.css ile gelir (ilgili ürün kartları için zaten yüklü). */
+body.woo-variation-swatches .variable-items-wrapper .variable-item.color-variable-item {
+	margin: 4px 14px 30px 4px;
+}
+
+/* Swatch'ın klavye odak halkası (Görev 12 incelemesi): eklenti öğeye outline: none veriyor
+   (frontend.css:711, 0,3,0) ve genel halkayı (base.css) yeniyor; seçili swatch'ın siyah çerçevesi
+   odakta hiç değişmiyordu, seçili olmayanınki açık gri (1,36:1). */
+body.woo-variation-swatches .variable-items-wrapper .variable-item:focus-visible {
+	outline: 2px solid var(--sb-odak-rengi, var(--wp--preset--color--metin, #333333));
+	outline-offset: 3px;
+}
+
+/* Metin değerleri ("10 kg", "25 kg") hap biçimli düğme: eklentinin 44×44 yuvarlak kutusu ("kg" kırpılıyordu)
+   yerine yükseklik 44, genişlik metne göre, iki yanda iç boşluk; renk örnekleri daire kalır (rounded stil).
+   Seçici eklentinin kuralını (0,5,0) aşar. */
+body.woo-variation-swatches .variable-items-wrapper .variable-item.button-variable-item:not(.radio-variable-item) {
+	width: auto;
+	min-width: 44px;
+	height: auto;
+	min-height: 44px;
+	border-radius: 999px;
+}
+
+body.woo-variation-swatches .variable-items-wrapper .variable-item.button-variable-item .variable-item-span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: 0 18px;
+	white-space: nowrap;
+}
+
+/* Varyasyon etiketi "Ambalaj: 10 kg": eklenti etiketle seçili değer adının arasına 2 + 2 px dış boşluk koyuyor
+   (frontend.css:1001); ":" etiketten ayrı duruyordu. Etiketin sağ boşluğu kalkar, değer adı iki noktadan sonra
+   boşlukla ayrılmış hâliyle (": 10 kg") bitişik gelir. */
+body.woo-variation-swatches .variations th.label label {
+	margin-inline-end: 0;
+}
+
+body.woo-variation-swatches .variations th.label .woo-selected-variation-item-name {
+	margin-inline-start: 0;
+}
+
+body.woo-variation-swatches .variable-items-wrapper .variable-item .sb-swatch-ad {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 50%;
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: nowrap;
+	color: var(--wp--preset--color--metin, #333333);
+	transform: translateX(-50%);
+}
+
+/* Tükenmiş değer (Görev 12, spec §6.4; sb_swatch_etiketi): adın altında "Tükendi". Eklenti kapalı
+   öğenin bütün <span>'lerini ve içeriğini %60 soldurur (woo-variation-swatches frontend.css:812,
+   :hover dahil); yalnız renk kutusu ve düğme metni solar, ad ve "Tükendi" AA'da okunur kalır. */
+body.woo-variation-swatches .variable-items-wrapper .variable-item .sb-swatch-durum {
+	display: block;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+/* Seçime göre kapanan swatch'lar için nitelik satırında tek açıklama (sb_swatch_aciklamasi): yalnız
+   satırda "Tükendi" yazmayan (sb-tukendi olmayan) kapalı öğe varken görünür. */
+body.woo-variation-swatches .sb-swatch-aciklama {
+	display: none;
+	margin: 0 0 8px;
+	font-size: 14px;
+	line-height: 1.4;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+body.woo-variation-swatches .variable-items-wrapper:has(.variable-item.disabled:not(.sb-tukendi)) ~ .sb-swatch-aciklama {
+	display: block;
+}
+
+/* Kapalı öğe tıklanamaz: eklenti tık işleyicisinde disabled'ı dışlamıyor (yalnız klavyede,
+   frontend.js:385); tık kapalı değeri select'e yazıyor, jQuery kapalı seçeneği okumuyor ve
+   önceki seçim boşalıyordu (Görev 12'de ölçüldü). Eklentinin kendi kuralı yorumda (:807). */
+body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-variable-item).disabled {
+	pointer-events: none;
+}
+
+body.woo-variation-swatches .variable-items-wrapper .variable-item.color-variable-item:has(.sb-swatch-durum) {
+	margin-bottom: 48px;
+}
+
+body.woo-variation-swatches .variable-items-wrapper .variable-item.button-variable-item:has(.sb-swatch-durum) {
+	margin-bottom: 30px;
+}
+
+body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-variable-item).disabled .variable-item-contents,
+body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-variable-item).disabled:hover .variable-item-contents,
+body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-variable-item).disabled :is(.sb-swatch-ad, .sb-swatch-ad .sb-swatch-durum),
+body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-variable-item).disabled:hover :is(.sb-swatch-ad, .sb-swatch-ad .sb-swatch-durum) {
+	opacity: 1;
+}
+
+/* ---------- Ortak bölüm başlığı ve kaydırmalı ürün şeridi ----------
+   Ana sayfanın ürün şeridi (Görev 7) ve ürün sayfasının ilgili ürünler şeridi (Görev 9)
+   aynı işaretlemeyi ve serit.js'i kullanır; iki sayfada da magaza.css yüklü
+   (inc/assets.php sb_stil_haritasi). anasayfa.css'ten taşındı (Görev 9). */
+.sb-bolum-ust {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	margin-bottom: 40px;
+}
+
+.sb-bolum-baslik {
+	margin: 0 0 40px;
+	color: var(--wp--preset--color--metin, #333);
+	font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.625rem);
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: 0.15em;
+	text-transform: uppercase;
+}
+
+.sb-bolum-ust .sb-bolum-baslik {
+	margin-bottom: 0;
+}
+
+.sb-serit-bolum {
+	padding-block: 50px 80px;
+}
+
+.sb-serit__oklar {
+	display: flex;
+	gap: 10px;
+}
+
+.sb-serit__oklar[hidden] {
+	display: none;
+}
+
+/* Mobilde oklar yok: başlığın üstüne biniyordu (hallmark kapı 52); şerit parmakla kayar, yandaki kart
+   yarım görünür. */
+@media (max-width: 767px) {
+	.sb-serit__oklar {
+		display: none;
+	}
+}
+
+.sb-serit__ok {
+	display: inline-grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+	border-radius: 50%;
+	background: #fff;
+	color: var(--wp--preset--color--metin, #333);
+	font-size: 1.125rem;
+	cursor: pointer;
+	transition: border-color 0.2s ease;
+}
+
+.sb-serit__ok:hover:not([aria-disabled="true"]) {
+	border-color: var(--wp--preset--color--aksan, #c3b8a5);
+	background: var(--wp--preset--color--aksan, #c3b8a5);
+}
+
+.sb-serit__ok[aria-disabled="true"] {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.sb-serit-bolum ul.products.sb-serit__liste {
+	display: flex;
+	gap: 20px;
+	margin: 0;
+	padding: 0 0 10px;
+	list-style: none;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: auto;
+}
+
+.sb-serit-bolum ul.products.sb-serit__liste::before,
+.sb-serit-bolum ul.products.sb-serit__liste::after {
+	content: none;
+}
+
+.sb-serit-bolum ul.products.sb-serit__liste > li.product {
+	flex: 0 0 80%;
+	width: auto;
+	margin: 0;
+	float: none;
+	scroll-snap-align: start;
+}
+
+/* Şerit bir kaydırma kabı (overflow-x: auto → overflow-y de auto): dışa taşan odak halkası
+   kırpılıyordu (Görev 12 odak taraması). Halka öğenin içine çizilir. */
+.sb-serit-bolum ul.products.sb-serit__liste :is(a, button):focus-visible {
+	outline-offset: -2px;
+}
+
+/* Kart düğmesi lacivert: içeri çizilen halka düğme zemininde kaybolmasın diye beyaz iç halkanın (base.css)
+   altına, 2 px daha içe çizilir. */
+.sb-serit-bolum ul.products.sb-serit__liste .sb-kart__aksiyonlar > .button:focus-visible {
+	outline-offset: -4px;
+}
+
+@media (min-width: 768px) {
+	.sb-serit-bolum ul.products.sb-serit__liste > li.product {
+		flex-basis: calc((100% - 20px) / 2);
+	}
+}
+
+@media (min-width: 992px) {
+	.sb-serit-bolum ul.products.sb-serit__liste > li.product {
+		flex-basis: calc((100% - 60px) / 4);
+	}
+}
+
+/* Beğen düğmesi (Plan 2 Görev 12; spec §4.2, §6.5): 48 × 48 px kare; ikon beyaz zeminde koyu
+   (15,0:1), basılıyken dolu. Sepete ekle metni kalan genişliği alır. */
+.sb-kart__aksiyonlar > .sb-begeni {
+	flex: 0 0 var(--sb-girdi-yuk, 48px);
+	padding: 0;
+	cursor: pointer;
+}
+
+.sb-begeni[aria-pressed="true"] .sb-ikon {
+	fill: currentColor;
+}
+
+/* Arşiv sonuçları yenilenirken (arsiv.js) soluk ve tıklanamaz; erişilebilir durum aria-busy'de. */
+.sb-arsiv--yukleniyor {
+  opacity: 0.5;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+/* Sayfalama tıkında sonuçların başına kayarken sabit header'ın altında kalmasın: payı layout.css'teki
+   html { scroll-padding-top } veriyor; burada ikinci bir scroll-margin-top payı ikiye katlayıp sonuçları
+   header'ın 130 px altına indiriyordu. */
+
+/* ---------- Havuz hacmi hesaplayıcı (template-parts/hacim-hesaplayici.php, owner 2026-10-21) ----------
+   Seçilen kategorinin kenar çubuğunda filtre panelinin (fiyat) altında, 260 px'lik tek sütun kart; dar ekranda
+   ürünlerin altında (en çok 480 px). Su grubu --sb-bos kadar aşağı kayar (JS). Şekil düğmeleri gizli radyo +
+   görünen etiket, odak halkası etikette. Başlık filtre başlıklarının sınıfı (.sb-filtre__baslik). */
+.sb-hacim {
+	max-width: 480px;
+	padding: 20px 16px;
+	border-radius: 16px;
+	background: var(--wp--preset--color--yuzey-2, #eef4f5);
+}
+
+.sb-hacim .sb-filtre__baslik {
+	margin-top: 0;
+}
+
+.sb-hacim__aciklama {
+	margin: 0 0 16px;
+	color: var(--wp--preset--color--metin-govde, #52646b);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.sb-hacim__form {
+	display: grid;
+	gap: 14px;
+}
+
+.sb-hacim__sekiller {
+	display: flex;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.sb-hacim__sekil {
+	position: relative;
+	flex: 1 1 auto;
+	margin: 0;
+}
+
+.sb-hacim__sekil input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.sb-hacim__sekil span {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 10px;
+	border: 1px solid var(--wp--preset--color--kenarlik, #dce6e9);
+	border-radius: 8px;
+	background: #ffffff;
+	color: var(--wp--preset--color--metin-govde, #52646b);
+	font-size: 13px;
+	font-weight: 500;
+	text-align: center;
+}
+
+/* Seçili düğme kalınlaşmaz: 260 px'lik kenarda kalın "Dikdörtgen" düğmeye sığmıyordu. */
+.sb-hacim__sekil input:checked + span {
+	border-color: var(--wp--preset--color--aksan-koyu, #0a6c7c);
+	box-shadow: inset 0 0 0 1px var(--wp--preset--color--aksan-koyu, #0a6c7c);
+	color: var(--wp--preset--color--metin, #0f2a33);
+}
+
+.sb-hacim__sekil input:focus-visible + span {
+	outline: 2px solid var(--wp--preset--color--aksan-koyu, #0a6c7c);
+	outline-offset: 2px;
+}
+
+.sb-hacim__alanlar {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+/* Blocksy son öğe dışındaki label'a alt boşluk veriyor: satırdaki son alan uzayıp kayıyordu. */
+.sb-hacim__alan {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+}
+
+.sb-hacim__alan[hidden] {
+	display: none;
+}
+
+.sb-hacim__etiket {
+	color: var(--wp--preset--color--metin, #0f2a33);
+	font-size: 13px;
+	font-weight: 500;
+}
+
+.sb-hacim__girdi {
+	display: flex;
+	align-items: center;
+	padding-right: 10px;
+	border: 1px solid var(--wp--preset--color--kenarlik, #dce6e9);
+	border-radius: 8px;
+	background: #ffffff;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 13px;
+}
+
+.sb-hacim__girdi:focus-within {
+	border-color: var(--wp--preset--color--aksan-koyu, #0a6c7c);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--aksan-koyu, #0a6c7c);
+}
+
+.sb-hacim__girdi input {
+	flex: 1;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0 10px;
+	border: 0;
+	background: transparent;
+	color: var(--wp--preset--color--metin, #0f2a33);
+	font-size: 16px;
+	font-variant-numeric: tabular-nums;
+}
+
+.sb-hacim__girdi input:focus-visible {
+	outline: none;
+}
+
+/* Sınır uyarısı yalnız geçersiz girişte görünür (JS .sb-hacim__alan--hata; her zaman aria-describedby açıklaması). */
+.sb-hacim__sinir {
+	display: none;
+	color: var(--wp--preset--color--hata, #b42318);
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.sb-hacim__alan--hata .sb-hacim__sinir {
+	display: block;
+}
+
+.sb-hacim__alan--hata .sb-hacim__girdi {
+	border-color: var(--wp--preset--color--hata, #b42318);
+	box-shadow: 0 0 0 1px var(--wp--preset--color--hata, #b42318);
+}
+
+.sb-hacim__cizim {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 16px 0 4px;
+	overflow: visible;
+}
+
+/* SVG <g> hidden özniteliğini kendiliğinden gizlemiyor (üç şekil üst üste çiziliyordu). */
+[data-sb-hacim-cizim][hidden] {
+	display: none;
+}
+
+.sb-hacim__su {
+	transform: translateY(var(--sb-bos, 0px));
+	transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-hacim__olcu {
+	fill: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-family: inherit;
+	font-size: 22px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+
+.sb-hacim__buyuk {
+	margin: 0;
+	color: var(--wp--preset--color--metin, #0f2a33);
+	font-size: 40px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	text-align: center;
+}
+
+.sb-hacim__birim {
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 0.45em;
+	font-weight: 500;
+	letter-spacing: 0;
+}
+
+.sb-hacim__degerler {
+	display: grid;
+	gap: 12px;
+	margin: 16px 0 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--wp--preset--color--kenarlik, #dce6e9);
+}
+
+.sb-hacim__degerler > div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 2px 8px;
+	align-items: baseline;
+}
+
+.sb-hacim__degerler dt {
+	margin: 0;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 13px;
+}
+
+.sb-hacim__degerler dd {
+	margin: 0;
+	color: var(--wp--preset--color--metin, #0f2a33);
+	font-size: 15px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.sb-hacim__degerler dd.sb-hacim__not {
+	grid-column: 1 / -1;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.4;
+	text-align: left;
+}
+
+.sb-hacim__uzman {
+	justify-content: center;
+	width: 100%;
+	min-height: 44px;
+	margin-top: 16px;
+	padding-inline: 12px;
+	letter-spacing: 0.06em;
+}
+
+.sb-hacim__uyari {
+	margin: 10px 0 0;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: 12px;
+	text-align: center;
+}
+
+/* Kenar sütunu: filtre paneli ve altında hesaplayıcı. Dar ekranda filtre çekmece (sabit katman), kart ürünlerin
+   altında akışta. */
+.sb-arsiv__kenar {
+	display: grid;
+	align-content: start;
+	gap: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sb-hacim__su {
+		transition: none;
+	}
+}

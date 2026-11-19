@@ -1,0 +1,779 @@
+/* ==========================================================================
+   Ürün sayfası — woocommerce/content-single-product.php (Görev 9; spec §4.3)
+   Kırılımlar base.css ile aynı: 768 / 992 / 1280 (min-width). Görsel oranları
+   spec §4.1: ana görsel 4:5, küçük görseller 5:6. İlgili ürünler şeridi, bölüm
+   başlığı ve kırıntı yolunun ortak stili magaza.css'te. Kum rengi (aksan) metin
+   olarak kullanılmaz (spec §4.1). Dosyayı sb_stil_haritasi() ürün sayfasında yükler.
+   ========================================================================== */
+
+/* ---------- Kırıntı bandı (Mober: gri, ~60 px; header'ın hemen altında) ----------
+   yuzey üstünde metin-ikincil: 5,1:1. */
+.sb-urun__kirinti {
+	display: flex;
+	align-items: center;
+	min-block-size: 60px;
+	margin-block-end: 40px;
+	background: var(--wp--preset--color--yuzey, #f9f9f9);
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+}
+
+.sb-urun__kirinti .sb-kirinti {
+	margin-top: 0;
+}
+
+/* Masaüstünde kırıntı yolu ortada (owner 2026-10-25); mobilde solda. */
+@media (min-width: 992px) {
+	.sb-urun__kirinti {
+		text-align: center;
+	}
+}
+
+/* ---------- Üst bölüm: galeri + özet ---------- */
+.sb-urun__ust {
+	display: grid;
+	gap: 40px;
+	margin-block-end: 80px;
+}
+
+@media (min-width: 992px) {
+	.sb-urun__ust {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		align-items: start;
+		gap: 60px;
+	}
+}
+
+/* ---------- Galeri: dikey küçükler solda (mobilde de, Mober), 4:5 ana görsel ---------- */
+.sb-urun__galeri {
+	display: grid;
+	grid-template-columns: 60px minmax(0, 1fr);
+	gap: 10px;
+}
+
+@media (min-width: 768px) {
+	.sb-urun__galeri {
+		grid-template-columns: 95px minmax(0, 1fr);
+		gap: 20px;
+	}
+}
+
+/* Tek görselde şerit gizli (sunucu ya da urun-galeri.js); sütun da kalkar. */
+.sb-urun__galeri:has(> .sb-urun__kucukler[hidden]) {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* Şerit ana görselin yüksekliğini aşmaz, fazlası kendi içinde kayar: block-size 0 +
+   min-block-size 100% satır yüksekliğine katkı vermez, ona uyar. */
+.sb-urun__kucukler {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	block-size: 0;
+	min-block-size: 100%;
+	overflow-y: auto;
+	scrollbar-width: thin;
+}
+
+.sb-urun__kucukler[hidden] {
+	display: none;
+}
+
+.sb-urun__kucuk {
+	flex: 0 0 auto;
+	display: block;
+	inline-size: 100%;
+	aspect-ratio: 5 / 6;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: calc(var(--sb-kart-radius, 16px) * 0.6);
+	overflow: hidden;
+	background: var(--wp--preset--color--yuzey, #f9f9f9);
+	cursor: pointer;
+	transition: border-color var(--sb-sure-hizli, 0.2s);
+}
+
+.sb-urun__kucuk:hover,
+.sb-urun__kucuk[aria-current="true"] {
+	border-color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-urun__kucuk img {
+	display: block;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.sb-urun__sahne {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	border-radius: var(--sb-kart-radius, 16px);
+	background: var(--wp--preset--color--yuzey, #f9f9f9);
+}
+
+.sb-urun__sahne .sb-urun__ana {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+}
+
+.sb-urun__sahne > .sb-bilgi {
+	position: absolute;
+	inset-inline: 10px;
+	inset-block-end: 10px;
+}
+
+.sb-urun__ok {
+	position: absolute;
+	inset-block-start: 50%;
+	display: inline-grid;
+	place-items: center;
+	inline-size: 44px;
+	block-size: 44px;
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+	border-radius: 50%;
+	background: #ffffff;
+	color: var(--wp--preset--color--metin, #333333);
+	font-size: 1.125rem;
+	cursor: pointer;
+	transform: translateY(-50%);
+	transition: border-color var(--sb-sure-hizli, 0.2s);
+}
+
+.sb-urun__ok[hidden] {
+	display: none;
+}
+
+.sb-urun__ok--geri {
+	inset-inline-start: 10px;
+}
+
+.sb-urun__ok--ileri {
+	inset-inline-end: 10px;
+}
+
+.sb-urun__ok:hover {
+	border-color: var(--wp--preset--color--aksan, #c3b8a5);
+	background: var(--wp--preset--color--aksan, #c3b8a5);
+}
+
+/* Tam ekran düğmesi: ana görselin tamamını örter (tık/Enter PhotoSwipe'ı açar), oklardan altta kalır.
+   Odak halkası sahnenin overflow'una kırpılmasın diye içeri çizilir. */
+.sb-urun__buyut {
+	position: absolute;
+	inset: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: zoom-in;
+	touch-action: pan-y;
+}
+
+.sb-urun__buyut[hidden] {
+	display: none;
+}
+
+html .sb-urun__sahne .sb-urun__buyut:focus-visible {
+	outline-offset: -4px;
+}
+
+/* Büyüteç merceği (assets/js/urun-buyutec.js): yalnız farede, imlecin altındaki bölgeyi büyütür.
+   Konum ve arka plan JS'ten; mercek tıkları yutmaz, sahnenin dışına taşan kısmı kırpılır. */
+.sb-urun__mercek {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: clamp(140px, 32%, 220px);
+	aspect-ratio: 1;
+	border: 3px solid #ffffff;
+	border-radius: 50%;
+	background-color: #ffffff;
+	background-repeat: no-repeat;
+	box-shadow: 0 6px 24px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.08);
+	pointer-events: none;
+	/* Temanın genel geçişi (transition: all) merceği imlecin gerisinde sürüklüyordu. */
+	transition: none;
+}
+
+.sb-urun__mercek[hidden] {
+	display: none;
+}
+
+.sb-urun__video {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: contain;
+	background: #000000;
+}
+
+.sb-urun__video[hidden] {
+	display: none;
+}
+
+/* Video küçüğü: posterin üstünde oynat işareti (süs; düğmenin adı "Ürün videosu"). */
+.sb-urun__kucuk--video {
+	position: relative;
+}
+
+.sb-urun__oynat {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	inline-size: 28px;
+	block-size: 28px;
+	border-radius: 50%;
+	background: rgba(0, 0, 0, 0.62);
+	transform: translate(-50%, -50%);
+}
+
+.sb-urun__oynat::after {
+	content: "";
+	position: absolute;
+	inset: 50% auto auto 50%;
+	border-style: solid;
+	border-width: 6px 0 6px 10px;
+	border-color: transparent transparent transparent #ffffff;
+	transform: translate(-30%, -50%);
+}
+
+/* Tam ekranda video slaydı: PhotoSwipe öğesini doldurur, video en-boy oranını korur. */
+.sb-urun__tam-video {
+	display: grid;
+	place-items: center;
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.sb-urun__tam-video video {
+	max-inline-size: 100%;
+	max-block-size: 100%;
+	background: #000000;
+}
+
+/* Mobil (< 768 px): küçükler ana görselin altında yatay şerit; ana görsel kaydırılır. */
+@media (max-width: 767.98px) {
+	.sb-urun__galeri {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	/* Yatay hareketi galeri alır (urun-galeri.js), dikey kaydırma sayfada kalır. */
+	.sb-urun__sahne {
+		order: 1;
+		touch-action: pan-y;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+
+	.sb-urun__kucukler {
+		order: 2;
+		flex-direction: row;
+		block-size: auto;
+		min-block-size: 0;
+		padding: 4px;
+		overflow-x: auto;
+		overflow-y: hidden;
+	}
+
+	.sb-urun__kucuk {
+		flex: 0 0 64px;
+		inline-size: 64px;
+	}
+}
+
+/* ---------- Özet ---------- */
+.sb-urun__ad {
+	margin: 0 0 20px;
+	color: var(--wp--preset--color--metin, #333333);
+	font-size: clamp(1.5rem, 1.25rem + 0.6vw, 1.625rem);
+	font-weight: 400;
+}
+
+/* Fiyat hiyerarşisi (Tasarım Dalgası 1, denetim 2.4): fiyat sayfanın en baskın sayısı, kalın ve koyu; altındaki
+   teknik satırdan sönük durmaz. Birim fiyat (TL/kg) küçük ve ikincil kalır. */
+.sb-urun__ozet .price {
+	margin: 0 0 20px;
+	color: var(--wp--preset--color--metin);
+	font-size: 1.875rem;
+	font-weight: 600;
+}
+
+.sb-urun__ozet .price .sb-birim-fiyat {
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: var(--wp--preset--font-size--kucuk);
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+/* Tutar ve birim fiyat ortadan bölünmez; satır kırılırsa tutarlar arasında ya da birim fiyatın önünde kırılır. */
+.sb-urun__ozet .price .woocommerce-Price-amount {
+	white-space: nowrap;
+}
+
+/* Aralık gösteren değişken ürün fiyatı dar ekranda iki satıra sığsın: 24 px (600 kalır). Basit ürün 30 px kalır. */
+@media (max-width: 479px) {
+	.product-type-variable .sb-urun__ozet > .price {
+		font-size: 1.5rem;
+	}
+}
+
+
+.sb-urun__ozet .woocommerce-product-details__short-description {
+	margin: 0 0 30px;
+	color: var(--wp--preset--color--metin-govde, #747474);
+}
+
+.sb-urun__not {
+	margin: 0 0 20px;
+}
+
+/* Üst blok (inc/urun-ust.php, spec P2): öne çıkanlar, uyum satırı, güven satırı. */
+.sb-urun__one-cikan {
+	margin: 0 0 6px;
+	color: var(--wp--preset--color--metin);
+	font-weight: 500;
+}
+
+.sb-urun__uyum {
+	margin: 0 0 16px;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+	font-size: var(--wp--preset--font-size--kucuk);
+}
+
+.sb-urun__guven {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+	margin: 0 0 24px;
+	padding: 0;
+	list-style: none;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+	font-size: var(--wp--preset--font-size--kucuk);
+}
+
+.sb-urun__guven-oge {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sb-urun__guven-oge svg {
+	flex: none;
+}
+
+/* Teslim çipi güven satırında: kendi dış boşluğu ve çerçevesi kalkar (satır boşluğu kapta). */
+.sb-urun__guven .sb-urun__teslim {
+	min-block-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	color: inherit;
+	letter-spacing: 0;
+}
+
+/* Konum notu ("bulunduğunuz konuma göre değişebilir") maddelerin altında ayrı küçük satır: maddeler tek satır
+   kalır (sb_urun_guven_html), not listeden sonra gelir. */
+.sb-urun__guven:has(+ .sb-urun__teslim-not) {
+	margin-block-end: 8px;
+}
+
+.sb-urun__guven + .sb-urun__teslim-not {
+	margin: 0 0 24px;
+	color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+	font-size: var(--wp--preset--font-size--kucuk);
+	line-height: var(--sb-satir-arayuz, 1.5);
+}
+
+.sb-urun__guven a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;
+	color: var(--wp--preset--color--metin);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Tehlike özeti (sepete eklemenin altında): piktogramlar + sinyal sözcüğü + sınıf + biyosit ibareleri. */
+.sb-urun__tehlike {
+	display: grid;
+	gap: 10px;
+	margin: 0 0 20px;
+}
+
+.sb-urun__tehlike .sb-urun__biyosit,
+.sb-urun__tehlike-metin {
+	margin: 0;
+}
+
+/* Uzmana sorun: sepete ekle formunun altında kendi satırında, ikincil (çerçeveli) düğme. Blocksy'nin `a`
+   genel geçişini devralmasın diye geçiş açıkça kapalı (Chrome 155). */
+.sb-urun__uzman {
+	margin: 0 0 20px;
+}
+
+.sb-urun__uzman-dugme {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 44px;
+	min-block-size: 44px;
+	padding: 10px 24px;
+	border: 1px solid var(--wp--preset--color--metin);
+	color: var(--wp--preset--color--metin);
+	text-decoration: none;
+	transition: none;
+}
+
+.sb-urun__uzman-dugme:hover {
+	border-color: var(--wp--preset--color--aksan-koyu, var(--wp--preset--color--metin));
+	color: var(--wp--preset--color--aksan-koyu, var(--wp--preset--color--metin));
+}
+
+.sb-urun__uzman-dugme:focus-visible {
+	outline: 3px solid var(--wp--preset--color--metin);
+	outline-offset: 3px;
+}
+
+.sb-urun__ozet form.cart {
+	margin: 0 0 20px;
+}
+
+.sb-urun__aksiyonlar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin: 0 0 20px;
+}
+
+/* Sepete Ekle satırındaki kalp: satır yüksekliğinde kare, ek boşluk yok (inc/urun.php). Blocksy satırın
+   her çocuğuna --item-width (varsayılan %100) veriyor; kalp kabı içeriği kadar, düğmeden sonra. */
+.ct-cart-actions .sb-urun__aksiyonlar {
+	--item-width: auto;
+	--item-order: 3;
+	flex: 0 0 auto;
+	align-self: stretch;
+	margin: 0;
+}
+
+.ct-cart-actions .sb-urun__aksiyonlar .sb-begeni {
+	width: var(--theme-button-min-height, 48px);
+	height: auto;
+	min-height: var(--theme-button-min-height, 48px);
+	align-self: stretch;
+}
+
+/* En dar telefonlar: üç parça tek satırda, "Sepete Ekle" tek satır (hallmark kapı 49). */
+@media (max-width: 374px) {
+	.sb-urun__ozet .ct-cart-actions {
+		--theme-button-padding: 5px 10px;
+	}
+
+	.sb-urun__ozet .ct-cart-actions .quantity[data-type="type-2"] {
+		--quantity-width: 88px;
+	}
+}
+
+.sb-urun__ozet .product_meta {
+	display: grid;
+	gap: 6px;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+	font-size: 14px;
+}
+
+/* Meta bağlantıları (Kategori, Etiket) cümle içinde: yalnız renkle ayrılıyordu (2,33:1 çevre
+   metinle; axe link-in-text-block, WCAG 1.4.1). Görev 12: alt çizgi. */
+.sb-urun__ozet .product_meta a {
+	color: var(--wp--preset--color--metin, #333333);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* ---------- Sekmeler: ≥ 768 px tablist, altında <details> akordiyonu ---------- */
+.sb-urun-sekmeler {
+	margin-block-end: 40px;
+}
+
+.sb-urun-sekmeler__liste {
+	display: none;
+}
+
+@media (min-width: 768px) {
+	.sb-urun-sekmeler__liste {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 40px;
+		margin: 0 0 40px;
+		border-bottom: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+	}
+}
+
+.sb-urun-sekmeler__sekme {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--sb-dokunma, 44px);
+	min-inline-size: var(--sb-dokunma, 44px);
+	margin-bottom: -1px;
+	padding: 10px 0;
+	border-bottom: 2px solid transparent;
+	color: var(--wp--preset--color--metin-ikincil, #6a6a6a);
+	font-size: 14px;
+	letter-spacing: var(--sb-harf-sekme, 0.11em);
+	text-decoration: none;
+	text-transform: uppercase;
+	transition: color var(--sb-sure-hizli, 0.2s), border-color var(--sb-sure-hizli, 0.2s);
+}
+
+/* Seçili: aksan-koyu alt çizgi (4,96:1 ≥ 3:1); üzerine gelme açık kum (Görev 12, anasayfa.css ile aynı). */
+.sb-urun-sekmeler__sekme:hover {
+	border-bottom-color: var(--wp--preset--color--aksan, #c3b8a5);
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-urun-sekmeler__sekme[aria-selected="true"] {
+	border-bottom-color: var(--wp--preset--color--aksan-koyu, #7d6e55);
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+.sb-urun-sekmeler__oge {
+	border-top: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+}
+
+.sb-urun-sekmeler__oge:last-child {
+	border-bottom: 1px solid var(--wp--preset--color--kenarlik, #dedede);
+}
+
+.sb-urun-sekmeler__ozet {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	min-block-size: var(--sb-dokunma, 44px);
+	padding: 10px 0;
+	cursor: pointer;
+	list-style: none;
+}
+
+.sb-urun-sekmeler__ozet::-webkit-details-marker {
+	display: none;
+}
+
+/* Artı/eksi yalnız görsel; ekran okuyucu açık/kapalı durumunu <details>'ten okur. */
+.sb-urun-sekmeler__ozet::after {
+	content: "+" / "";
+	color: var(--wp--preset--color--metin, #333333);
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.sb-urun-sekmeler__oge[open] > .sb-urun-sekmeler__ozet::after {
+	content: "–" / "";
+}
+
+.sb-urun-sekmeler__baslik {
+	margin: 0;
+	color: var(--wp--preset--color--metin, #333333);
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: var(--sb-harf-sekme, 0.11em);
+	text-transform: uppercase;
+}
+
+.sb-urun-sekmeler__panel {
+	padding: 0 0 30px;
+	color: var(--wp--preset--color--metin-govde, #747474);
+}
+
+.sb-urun-sekmeler__panel[hidden] {
+	display: none;
+}
+
+/* Sekme düzeni (sekmeler.js, ≥ 768 px): özetler ve ayraçlar gizli. */
+.sb-sekmeler--etkin .sb-urun-sekmeler__ozet {
+	display: none;
+}
+
+.sb-sekmeler--etkin .sb-urun-sekmeler__oge {
+	border: 0;
+}
+
+.sb-sekmeler--etkin .sb-urun-sekmeler__panel {
+	max-inline-size: 900px;
+	margin-inline: auto;
+}
+
+/* Panel içerikleri: teknik tablo, künye listesi, bağlantılar. */
+.sb-urun-sekmeler__panel .shop_attributes {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+/* Değer hücresi de metin renginde: Blocksy çift satırlara açık zemin basıyor, kendi #747474'ü o
+   zeminde 4,5:1'in altına düşüyor (axe color-contrast; Plan 2 Görev 4 tablo çok satırlı oldu). */
+.sb-urun-sekmeler__panel .shop_attributes th,
+.sb-urun-sekmeler__panel .shop_attributes td {
+	padding: 14px 20px; /* metin hücre çizgisine yapışmasın (owner isteği 2026-10-01) */
+	border-bottom: 1px solid var(--wp--preset--color--kenarlik-acik, #e4e4e4);
+	color: var(--wp--preset--color--metin, #333333);
+	text-align: start;
+	vertical-align: top;
+}
+
+.sb-urun-sekmeler__panel .shop_attributes th {
+	inline-size: 40%;
+	font-weight: 500;
+}
+
+.sb-urun-sekmeler__panel .shop_attributes td p {
+	margin: 0;
+}
+
+.sb-urun-sekmeler__panel .sb-kunye {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 6px 20px;
+	margin: 0 0 20px;
+}
+
+.sb-urun-sekmeler__panel .sb-kunye dt {
+	color: var(--wp--preset--color--metin, #333333);
+	font-weight: 500;
+}
+
+.sb-urun-sekmeler__panel .sb-kunye dd {
+	margin: 0;
+}
+
+.sb-urun__alt-baslik {
+	margin: 20px 0 10px;
+	color: var(--wp--preset--color--metin, #333333);
+	font-size: 14px;
+	font-weight: 500;
+	letter-spacing: var(--sb-harf-etiket, 0.2em);
+	text-transform: uppercase;
+}
+
+.sb-urun__baglantilar {
+	margin: 0 0 20px;
+	padding: 0;
+	list-style: none;
+}
+
+.sb-urun__liste {
+	margin: 0 0 20px;
+	padding-inline-start: 20px;
+}
+
+.sb-ghs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sb-ghs img {
+	display: block;
+	inline-size: 64px;
+	block-size: 64px;
+}
+
+.sb-urun__biyosit {
+	margin: 0 0 20px;
+	font-weight: 500;
+}
+
+/* Künye satırındaki tek başına bağlantı (e-posta, enerji etiketi, bilgi formu) da dokunma hedefi. */
+.sb-urun__baglantilar a,
+.sb-urun-sekmeler__panel .sb-kunye dd > a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--sb-dokunma, 44px);
+	color: var(--wp--preset--color--metin, #333333);
+}
+
+/* Yorum formunun yıldızları ≥ 44×44 (spec §4.1; Görev 12 ölçümü 23×14). Blocksy yıldızı
+   ::before'da 14 px çiziyor (woocommerce.min.css .comment-form-rating .stars a:before); bağlantı
+   kutusu büyür, yıldız ortada kalır. Renk base.css'te (--star-rating-*, Plan 2 Görev 2). */
+.comment-form-rating .stars a {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--sb-dokunma, 44px);
+	min-block-size: var(--sb-dokunma, 44px);
+	padding: 0;
+}
+
+/* Yorum alanındaki cümle içi bağlantılar (Yorum Kuralları, formdaki KVKK notu) altı çizili: renk tek
+   başına ayırt etmiyor (axe link-in-text-block). sayfa.css'teki .sb-form-kvkk kuralı ürün
+   sayfasında yüklenmiyor (sb_stil_haritasi). */
+.sb-yorum-kurallari a,
+#review_form .sb-form-kvkk a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Küçük görsel şeridi bir kaydırma kabı (overflow-y: auto): odak halkası içeri çizilir (Görev 12). */
+.sb-urun__kucukler .sb-urun__kucuk:focus-visible {
+	outline-offset: -2px;
+}
+
+/* "Temizle" (seçimi sıfırla) bağımsız bağlantı ≥ 44 px (spec §4.1; Görev 12 ölçümü 51×17). WC onu
+   visibility ile açıp kapatıyor (add-to-cart-variation.js:755-762); display'e dokunmak güvenli. */
+.variations_form .reset_variations {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--sb-dokunma, 44px);
+}
+
+/* Beğen düğmesi ürün sayfasında (Plan 2 Görev 12): 48 × 48 px, beyaz zeminde koyu ikon
+   (15,0:1), basılıyken dolu. İkincil düğme dili: metin çerçeve, 12 köşe, hover yuzey-2. */
+.sb-urun__aksiyonlar .sb-begeni {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	padding: 0;
+	border: 1px solid var(--wp--preset--color--metin, #333333);
+	border-radius: var(--sb-girdi-kose, 12px);
+	background: transparent;
+	color: var(--wp--preset--color--metin, #333333);
+	cursor: pointer;
+}
+
+.sb-urun__aksiyonlar .sb-begeni:hover,
+.sb-urun__aksiyonlar .sb-begeni:focus-visible {
+	background: var(--wp--preset--color--yuzey-2, #eef4f5);
+}
+
+.sb-urun__aksiyonlar .sb-begeni:focus-visible {
+	outline: 2px solid var(--wp--preset--color--metin, #333333);
+	outline-offset: 2px;
+}
+
+.sb-urun__aksiyonlar .sb-begeni .sb-ikon {
+	width: 22px;
+	height: 22px;
+}
+
+/* PhotoSwipe stilleri ertelenir (inc/urun.php sb_urun_photoswipe_css_engelsiz): JS kapalıyken ya da dosya
+   gelmeden kabuk görünmesin, düğmeleri odaklanmasın. PhotoSwipe açılırken .pswp--open ekler, o zaman
+   kendi stili (display:block) devralır. */
+.pswp:not(.pswp--open) {
+	display: none;
+}
+
+/* Tam ekran galeri arka planı 0,92 (tasarım denetimi 3.9): Blocksy woocommerce.min.css
+   `.woocommerce .pswp__bg { opacity: .7 !important }` PhotoSwipe'ın bgOpacity (urun-galeri.js) ayarını eziyordu,
+   arkadaki sayfa okunuyordu. Aynı özgüllük + !important ile bizim değer kazanır. */
+.woocommerce .pswp .pswp__bg,
+.woocommerce-page .pswp .pswp__bg {
+	opacity: 0.92 !important;
+}

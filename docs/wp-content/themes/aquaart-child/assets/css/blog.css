@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Blog — template-parts/blog-liste.php, single-post.php, template-parts/blog-kart.php ve ana sayfanın
+   rehber bölümü (template-parts/anasayfa/rehber.php). Owner 2026-10-21. Yazı içeriğinin biçimleri
+   sayfa.css'te (.sb-sayfa__icerik). Kart zemini geçişsiz (Chrome 155 background-color geçişi, anasayfa.css).
+   ========================================================================== */
+
+/* Üst boşluğu başlık bandının alt payı verir (layout.css .sb-bant); alt boşluk statik sayfalarla aynı. */
+.sb-blog {
+  padding-block: 0 60px;
+}
+
+.sb-blog__liste {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-blog__bag {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--wp--preset--color--yuzey-2, #eef4f5);
+  color: var(--wp--preset--color--metin, #0f2a33);
+  text-decoration: none;
+}
+
+.sb-blog__bag:hover {
+  color: var(--wp--preset--color--metin, #0f2a33);
+}
+
+.sb-blog__bag:hover .sb-blog__baslik {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.sb-blog__gorsel {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--wp--preset--color--bant, #d4e6ea);
+}
+
+.sb-blog__gorsel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sb-blog__metin {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px 24px;
+}
+
+.sb-blog__tarih {
+  color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+  font-size: 13px;
+}
+
+.sb-blog__baslik {
+  margin: 0;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sb-blog__ozet {
+  color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.sb-blog__devam {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--wp--preset--color--aksan-koyu, #0a6c7c);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sb-blog__bos {
+  margin: 0;
+  color: var(--wp--preset--color--metin-ikincil, #5a6b71);
+}
+
+/* Sayfalama: her numara 44×44 hedef. */
+.sb-blog__sayfalama {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 40px;
+}
+
+.sb-blog__sayfalama .page-numbers {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--wp--preset--color--yuzey-2, #eef4f5);
+  color: var(--wp--preset--color--metin, #0f2a33);
+  text-decoration: none;
+}
+
+.sb-blog__sayfalama .page-numbers.current {
+  background: var(--wp--preset--color--metin, #0f2a33);
+  color: #fff;
+}
+
+/* Yazı sayfası: okunur satır uzunluğu, altında "Diğer yazılar". */
+.sb-blog--tek .sb-blog__makale {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.sb-blog--tek .sb-blog__tarih {
+  margin: 0 0 24px;
+}
+
+.sb-blog__diger {
+  margin-top: 72px;
+}
+
+.sb-blog__diger-baslik {
+  margin: 0 0 24px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Ana sayfa rehber bölümü: başlık, kısa açıklama ve "Tüm yazılar" ortada alt alta (owner 2026-10-23,
+   "Havuzunuz nasıl çalışır?" başlığı gibi). */
+.sb-rehber {
+  padding-top: 56px;
+  padding-bottom: 96px;
+}
+
+/* Üst boşluk öteki bölümlerle aynı ritimde (havuz kesiti 56 / 80; denetim 3.1: başlık üstteki bölümün kenarına
+   yapışıktı, üst boşluk 0). */
+@media (min-width: 768px) {
+  .sb-rehber {
+    padding-top: 80px;
+  }
+}
+
+/* justify-content: genel .sb-bolum-ust'ün space-between'i (magaza.css) tek sütunu sola yaslıyordu. */
+.sb-rehber .sb-bolum-ust {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.sb-rehber__aciklama {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--wp--preset--color--metin-govde, #52646b);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.sb-rehber__tumu {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--wp--preset--color--metin, #0f2a33);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .sb-blog__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .sb-blog {
+    padding-block: 0 100px;
+  }
+
+  .sb-blog__liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
