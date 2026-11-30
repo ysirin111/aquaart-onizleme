@@ -314,11 +314,10 @@ html .sb-urun__sahne .sb-urun__buyut:focus-visible {
 	white-space: nowrap;
 }
 
-/* Aralık gösteren değişken ürün fiyatı dar ekranda iki satıra sığsın: 24 px (600 kalır). Basit ürün 30 px kalır. */
-@media (max-width: 479px) {
-	.product-type-variable .sb-urun__ozet > .price {
-		font-size: 1.5rem;
-	}
+/* Seçilen varyasyonun fiyatı başlığın altındaki fiyat satırına yazılır (assets/js/varyasyon-fiyat.js; değişken ürün
+   aralık göstermez, owner 2026-11-30): formun altında ikinci kez basılmaz. Varyasyon açıklaması ve stok satırı kalır. */
+.sb-urun__ozet .woocommerce-variation-price {
+	display: none;
 }
 
 

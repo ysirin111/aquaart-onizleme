@@ -73,7 +73,7 @@ html:root {
   /* Düğmeler: tek sistem (Tasarım Dalgası 1). Birincil = lacivert dolgu + beyaz metin
      (15,0:1); hover aksan-koyu dolgu + beyaz (6,09:1). Köşe 12, yükseklik 48, cümle düzeni,
      harf aralığı 0, ağırlık 600. Blocksy bu değişkenlerden okuduğu için WooCommerce'in kendi
-     düğmeleri (sepete ekle, ödeme, giriş, mini sepet) ve Fluent Forms aynı görünür; ikincil
+     düğmeleri (sepete ekle, ödeme, giriş, mini sepet) ve form modülünün düğmesi aynı görünür; ikincil
      ve hayalet varyant yalnız renk değişkenlerini değiştirir (.sb-btn--*). */
   --theme-button-text-initial-color: var(--wp--preset--color--zemin);
   --theme-button-text-hover-color: var(--wp--preset--color--zemin);
@@ -84,8 +84,8 @@ html:root {
   --theme-button-text-transform: none;
   --theme-button-letter-spacing: 0;
   /* Giriş alanları: kutulu, 48 px, 12 köşe, kenarlık kenarlik-girdi (≥ 3:1; WCAG 1.4.11),
-     odakta aksan-koyu. Blocksy alan yüksekliğini bu değişkenden okur; Fluent Forms alanları da
-     onu izliyor (Görev 12 ölçümü: Blocksy varsayılanı 40). */
+     odakta aksan-koyu. Blocksy alan yüksekliğini bu değişkenden okur; form modülünün alanları da
+     --sb-girdi-yuk'ı kullanır (sayfa.css .sb-form). */
   --theme-form-field-height: var(--sb-girdi-yuk);
   --theme-form-field-border-initial-color: var(--wp--preset--color--kenarlik-girdi);
   --theme-form-field-border-focus-color: var(--wp--preset--color--aksan-koyu);
@@ -251,7 +251,7 @@ html:root {
    geçirmiyor (yarım geçişte takılı kalan zemin), hover rengi anında değişmeli. Yalnız renk ve
    çerçeve rengi geçer. Seçici listesi blocksy/static/bundle/main.min.css'teki düğme kuralının
    aynısı (özgüllük html + :is = 0,1,1 + en özgülü üye; Blocksy 0,1,0–0,2,0). */
-html :is(.button, .ct-button, .added_to_cart, [type="submit"], .wp-element-button, button[class*="ajax"], .woocommerce button.button, .fluentform .ff-el-group button.ff-btn) {
+html :is(.button, .ct-button, .added_to_cart, [type="submit"], .wp-element-button, button[class*="ajax"], .woocommerce button.button) {
   transition:
     color var(--sb-sure-hizli),
     border-color var(--sb-sure-hizli);
