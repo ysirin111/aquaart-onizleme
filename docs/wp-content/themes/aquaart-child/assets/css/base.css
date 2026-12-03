@@ -63,7 +63,7 @@ html:root {
   --theme-palette-color-8: var(--wp--preset--color--zemin);
 
   --theme-text-color: var(--wp--preset--color--metin-govde);
-  --theme-headings-color: var(--wp--preset--color--metin);
+  --theme-headings-color: var(--wp--preset--color--koyu-dolgu); /* katalogdaki koyu petrol başlıklar (owner 2026-12-03) */
   --theme-link-initial-color: var(--wp--preset--color--metin);
   --theme-link-hover-color: var(--wp--preset--color--aksan-koyu);
   --theme-border-color: var(--wp--preset--color--kenarlik);
@@ -77,7 +77,7 @@ html:root {
      ve hayalet varyant yalnız renk değişkenlerini değiştirir (.sb-btn--*). */
   --theme-button-text-initial-color: var(--wp--preset--color--zemin);
   --theme-button-text-hover-color: var(--wp--preset--color--zemin);
-  --theme-button-background-initial-color: var(--wp--preset--color--metin);
+  --theme-button-background-initial-color: var(--wp--preset--color--koyu-dolgu);
   --theme-button-background-hover-color: var(--wp--preset--color--aksan-koyu);
   --theme-button-min-height: var(--sb-girdi-yuk);
   --theme-button-font-weight: 600;
@@ -294,9 +294,9 @@ html :is(.button, .ct-button, .added_to_cart, [type="submit"], .wp-element-butto
   color: var(--theme-button-text-hover-color);
 }
 
-/* Dolu (birincil): lacivert dolgu + beyaz metin (15,0:1); hover aksan-koyu + beyaz (6,09:1). */
+/* Dolu (birincil): koyu petrol dolgu + beyaz metin (9,08:1); hover aksan-koyu + beyaz (4,86:1). */
 .sb-btn--dolu {
-  --theme-button-background-initial-color: var(--wp--preset--color--metin);
+  --theme-button-background-initial-color: var(--wp--preset--color--koyu-dolgu);
   --theme-button-text-initial-color: var(--wp--preset--color--zemin);
   --theme-button-background-hover-color: var(--wp--preset--color--aksan-koyu);
   --theme-button-text-hover-color: var(--wp--preset--color--zemin);
@@ -324,4 +324,41 @@ html :is(.button, .ct-button, .added_to_cart, [type="submit"], .wp-element-butto
   --sb-btn-kenar: rgba(255, 255, 255, 0.6);
   --sb-btn-kenar-hover: var(--wp--preset--color--zemin);
   --sb-odak-rengi: var(--wp--preset--color--zemin);
+}
+
+/* Fiyat: KDV hariç tutar + "+ KDV" eki, altında KDV dahil ödenecek tutar (inc/magaza.php sb_kdv_haric_fiyat_html,
+   owner 2026-12-03). Ek ve alt satır ikincil metin (beyazda 5,52:1); koyu bantta açık ton (#CFE9ED, 7,15:1). */
+.sb-fiyat-kdv {
+  white-space: nowrap;
+}
+
+.sb-fiyat-kdv__ek {
+  font-size: 0.6em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--wp--preset--color--metin-ikincil);
+}
+
+.sb-fiyat-kdv__dahil {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--wp--preset--color--metin-ikincil);
+}
+
+.sb-urun__ozet .sb-fiyat-kdv__dahil {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.sb-kayan .sb-fiyat-kdv__ek,
+.sb-kayan .sb-fiyat-kdv__dahil {
+  color: #cfe9ed;
+}
+
+/* Kargo hariç maddesi (inc/urun-ust.php güven satırı): onay işareti yerine bilgi simgesi, ikincil renk. */
+.sb-urun__guven-oge--not {
+  color: var(--wp--preset--color--metin-ikincil);
 }

@@ -297,7 +297,7 @@ html .sb-urun__sahne .sb-urun__buyut:focus-visible {
    teknik satırdan sönük durmaz. Birim fiyat (TL/kg) küçük ve ikincil kalır. */
 .sb-urun__ozet .price {
 	margin: 0 0 20px;
-	color: var(--wp--preset--color--metin);
+	color: var(--wp--preset--color--koyu-dolgu);
 	font-size: 1.875rem;
 	font-weight: 600;
 }

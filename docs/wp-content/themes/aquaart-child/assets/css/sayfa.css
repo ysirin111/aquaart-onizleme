@@ -419,3 +419,15 @@
     padding: 24px 0 0;
   }
 }
+
+/* Geniş hizalı blok (Kurumsal'ın görsel + metin bloğu, owner 2026-12-03): 800 px okuma sütunundan taşar, makale
+   genişliğine (en çok 1140 px) yayılır; metin kendi sütununda kaldığından satır boyu okunur kalır. */
+@media (min-width: 992px) {
+  .sb-sayfa__icerik > .alignwide {
+    --sb-genis: min(1140px, 100vw - 80px);
+    inline-size: var(--sb-genis);
+    max-inline-size: none;
+    /* WP kısıtlı yerleşimi (.is-layout-constrained > :where(...)) kenarı auto !important verir; bu seçici daha özgül. */
+    margin-inline: calc((100% - var(--sb-genis)) / 2) !important;
+  }
+}

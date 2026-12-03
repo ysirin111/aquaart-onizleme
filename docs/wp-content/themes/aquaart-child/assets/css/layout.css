@@ -1072,7 +1072,7 @@ html .sb-serit__arama-dugme:focus-visible {
 }
 
 .sb-mini__govde .woocommerce-mini-cart__buttons .checkout {
-  --theme-button-background-initial-color: var(--wp--preset--color--metin);
+  --theme-button-background-initial-color: var(--wp--preset--color--koyu-dolgu);
   --theme-button-text-initial-color: var(--wp--preset--color--zemin);
   --theme-button-background-hover-color: var(--wp--preset--color--aksan-koyu);
   --theme-button-text-hover-color: var(--wp--preset--color--zemin);
