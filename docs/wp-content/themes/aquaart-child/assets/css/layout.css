@@ -82,13 +82,27 @@
   min-height: 44px;
   max-width: 100%;
   overflow: hidden;
-  color: var(--wp--preset--color--metin);
+  color: var(--wp--preset--color--aksan-koyu);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.15em;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* Yazı logosu iki renkli (owner 2026-12-03 "pdf'teki gibi iki renkli"; inc/setup.php sb_logo_html): ilk kelime koyu
+   turkuaz (aksan-koyu, #0A7D8C), son kelime turuncu ve kalın (#F27B21, katalog sayfa başlığından ölçüldü). İlk kelime
+   önce katalogdaki gri idi; owner 2026-12-04 "hover'da mavi olan yapıyı standart hale getir": Blocksy'nin bağlantı
+   hover rengi her zaman geçerli, hover'da değişmez. Header ve footer aynı. */
+.sb-header__logo:hover,
+.sb-header__logo:focus-visible {
+  color: var(--wp--preset--color--aksan-koyu);
+}
+
+.sb-logo__vurgu {
+  color: var(--wp--preset--color--turuncu);
+  font-weight: 700;
 }
 
 /* Logo + altında "HAVUZ MALZEMELERİ" (yalnız masaüstünde). Yazı logo taslaktaki gibi 20 → 26 px, geniş aralıklı. */
@@ -1154,7 +1168,7 @@ html .sb-serit__arama-dugme:focus-visible {
 
 .sb-footer__marka {
   margin: 0;
-  color: var(--wp--preset--color--metin);
+  color: var(--wp--preset--color--aksan-koyu);
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.15em;
