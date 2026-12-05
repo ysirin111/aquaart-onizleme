@@ -506,9 +506,10 @@ html .sb-slider__banner:focus-visible {
   background: rgb(255 255 255 / 0.85);
 }
 
+/* Etkin nokta turuncu (owner 2026-12-05 "broşürdeki gibi turuncu"); durum yalnız renkle değil, genişlikle de belli. */
 .sb-slider__nokta[aria-current="true"]::before {
   width: 24px;
-  background: #fff;
+  background: var(--wp--preset--color--turuncu);
 }
 
 /* Durum adı değişir (aria-pressed yok, final review M5); simge slider.js'in koyduğu sınıftan. */

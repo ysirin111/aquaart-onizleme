@@ -286,6 +286,22 @@ html .sb-urun__sahne .sb-urun__buyut:focus-visible {
 }
 
 /* ---------- Özet ---------- */
+/* Seri etiketi (owner 2026-12-05, kataloğun ürün adı üstündeki turuncu kapsülü; inc/urun-ust.php
+   sb_urun_seri_etiketi). Katalogda yazı beyaz; beyaz turuncu üstünde 2,75:1, sitenin kuralıyla metin rengi (5,74:1). */
+.sb-urun__seri {
+	display: inline-block;
+	margin: 0 0 12px;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--wp--preset--color--turuncu);
+	color: var(--wp--preset--color--metin);
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1.4;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+}
+
 .sb-urun__ad {
 	margin: 0 0 20px;
 	color: var(--wp--preset--color--metin, #333333);

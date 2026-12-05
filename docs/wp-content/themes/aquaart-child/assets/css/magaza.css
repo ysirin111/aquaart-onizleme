@@ -943,6 +943,24 @@ body.woo-variation-swatches .variable-items-wrapper .variable-item:not(.radio-va
 	margin-bottom: 0;
 }
 
+/* Başlığın altında kısa turuncu çizgi (owner 2026-12-05 "broşürdeki gibi turuncu"; katalog kapağında logonun
+   altındaki çizgi). Süs: kontrast şartı yok. Ortalı başlıklarda (ana sayfanın üç bölümü) ortada, ilgili ürünler
+   şeridinde solda. */
+.sb-bolum-baslik::after {
+	content: "";
+	display: block;
+	width: 56px;
+	height: 3px;
+	margin-top: 18px;
+	background: var(--wp--preset--color--turuncu);
+}
+
+[data-sb-bolum="urun-seridi"] .sb-bolum-baslik::after,
+.sb-kesit__ust .sb-bolum-baslik::after,
+.sb-rehber .sb-bolum-baslik::after {
+	margin-inline: auto;
+}
+
 .sb-serit-bolum {
 	padding-block: 50px 80px;
 }
